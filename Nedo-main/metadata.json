@@ -1,0 +1,6 @@
+{
+  "name": "VYBE",
+  "description": "VYBE — Connect. Create. Discover. Global social network with feeds, short videos, communities, direct messaging, marketplace, and admin moderation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
