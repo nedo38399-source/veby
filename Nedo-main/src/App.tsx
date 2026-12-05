@@ -52,6 +52,7 @@ import {
   SettingsView,
 } from './components/SettingsAndSafetyViews';
 import { AdminDashboard } from './components/AdminDashboard';
+import { LegalPage } from './components/LegalPages';
 import {
   fetchMyAppeals,
   fetchUsersByIds,
@@ -82,6 +83,23 @@ import type {
   UserPublic,
 } from './types/vybe';
 
+const routeFromPath = (pathname: string): ScreenRoute => {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (path === '/' || path === '/feed') return 'feed';
+  if (path === '/explore') return 'explore';
+  if (path === '/videos') return 'short_videos';
+  if (path === '/communities') return 'communities';
+  if (path === '/messages') return 'messages';
+  if (path === '/notifications') return 'notifications';
+  if (path === '/marketplace') return 'marketplace';
+  if (path === '/search') return 'search';
+  if (path === '/settings') return 'settings';
+  if (path === '/terms') return 'terms';
+  if (path === '/privacy') return 'privacy';
+  if (/^\/post\/[^/]+$/.test(path)) return 'post_details';
+  if (/^\/u\/[^/]+$/.test(path)) return 'profile';
+  return 'not_found';
+};
 const VybeShell: React.FC = () => {
   const {
     firebaseUser,
@@ -101,7 +119,7 @@ const VybeShell: React.FC = () => {
     () => localStorage.getItem('vybe_onboarded') === 'true'
   );
   const [authMode, setAuthMode] = useState<AuthScreenMode>('login');
-  const [route, setRoute] = useState<ScreenRoute>('feed');
+  const [route, setRoute] = useState<ScreenRoute>(() => routeFromPath(window.location.pathname));
 
   // Shared live datasets
   const [posts, setPosts] = useState<Post[]>([]);
@@ -151,6 +169,33 @@ const VybeShell: React.FC = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    let nextPath: string | undefined;
+    if (route === 'post_details' && selectedPost?.id) nextPath = '/post/' + encodeURIComponent(selectedPost.id);
+    else if (route === 'profile' && selectedProfileUid) nextPath = '/u/' + encodeURIComponent(usersMap[selectedProfileUid]?.username || selectedProfileUid);
+    else {
+      const paths: Partial<Record<ScreenRoute, string>> = { feed: '/feed', explore: '/explore', short_videos: '/videos', communities: '/communities', messages: '/messages', notifications: '/notifications', marketplace: '/marketplace', search: '/search', settings: '/settings', terms: '/terms', privacy: '/privacy' };
+      nextPath = paths[route];
+    }
+    if (nextPath && window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
+  }, [route, selectedPost?.id, selectedProfileUid, usersMap]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname;
+      const nextRoute = routeFromPath(path);
+      setRoute(nextRoute);
+      const parts = path.split('/').filter(Boolean);
+      if (parts[0] === 'post' && parts[1]) {
+        setPostLoading(true);
+        getPostById(decodeURIComponent(parts[1])).then((post) => { setSelectedPost(post); setPostNotFoundError(!post); }).catch(() => setPostNotFoundError(true)).finally(() => setPostLoading(false));
+      } else if (parts[0] === 'u' && parts[1]) {
+        getUserByUsername(decodeURIComponent(parts[1])).then((user) => setSelectedProfileUid(user?.uid || 'not_found_' + parts[1])).catch(() => setSelectedProfileUid('not_found_' + parts[1]));
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   useEffect(() => {
     seenNotificationIdsRef.current = null;
     setNotificationsReady(false);
@@ -290,9 +335,10 @@ const VybeShell: React.FC = () => {
   useEffect(() => {
     if (!firebaseUser || !profile || deepLinkHandledRef.current) return;
     const params = new URLSearchParams(window.location.search);
-    const postParam = params.get('post')?.trim();
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const postParam = params.get('post')?.trim() || (pathParts[0] === 'post' ? pathParts[1] : '');
     const uidParam = params.get('uid')?.trim();
-    const usernameParam = params.get('u')?.trim();
+    const usernameParam = params.get('u')?.trim() || (pathParts[0] === 'u' ? pathParts[1] : '');
     if (!postParam && !uidParam && !usernameParam) return;
 
     deepLinkHandledRef.current = true;
@@ -633,8 +679,9 @@ const VybeShell: React.FC = () => {
               <button
                 type="button"
                 onClick={async () => {
-                  await resendVerificationEmail();
-                  setVerificationMsg(t('verificationSent'));
+                  setVerificationMsg('');
+                  try { await resendVerificationEmail(); setVerificationMsg(t('verificationSent')); }
+                  catch (err) { console.error('Verification email resend failed:', err); setVerificationMsg(t('verificationActionError')); }
                 }}
                 className="px-3 py-1 rounded-lg bg-amber-600 text-white font-medium"
               >
@@ -642,7 +689,11 @@ const VybeShell: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => refreshVerification()}
+                onClick={async () => {
+                  setVerificationMsg('');
+                  try { const verified = await refreshVerification(); setVerificationMsg(verified ? t('verificationRefreshSuccess') : t('verificationRefreshPending')); }
+                  catch (err) { console.error('Verification status refresh failed:', err); setVerificationMsg(t('verificationActionError')); }
+                }}
                 className="px-3 py-1 rounded-lg border border-amber-400 font-medium"
               >
                 {t('refreshStatus')}
@@ -1034,6 +1085,15 @@ const VybeShell: React.FC = () => {
           )}
 
           {route === 'settings' && <SettingsView onNavigate={setRoute} />}
+          {route === 'terms' && <LegalPage kind="terms" onBack={() => setRoute('feed')} />}
+          {route === 'privacy' && <LegalPage kind="privacy" onBack={() => setRoute('feed')} />}
+          {route === 'not_found' && (
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1426] p-10 text-center space-y-3">
+              <h1 className="font-display text-2xl font-bold">{language === 'ar' ? 'الصفحة غير موجودة' : 'Page not found'}</h1>
+              <p className="text-sm text-slate-500">{language === 'ar' ? 'الرابط الذي فتحته غير متاح. يمكنك العودة إلى الصفحة الرئيسية.' : 'The page you opened is unavailable. You can return to the home feed.'}</p>
+              <button type="button" onClick={() => setRoute('feed')} className="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm">{t('navHome')}</button>
+            </div>
+          )}
           {route === 'privacy_settings' && (
             <PrivacySettingsView onBack={() => setRoute('settings')} />
           )}
@@ -1056,6 +1116,10 @@ const VybeShell: React.FC = () => {
               products={products}
             />
           )}
+          <footer className="mt-8 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-4 text-xs text-slate-500">
+            <button type="button" onClick={() => setRoute('terms')} className="hover:text-violet-600">{t('termsOfService')}</button>
+            <button type="button" onClick={() => setRoute('privacy')} className="hover:text-violet-600">{t('privacyPolicy')}</button>
+          </footer>
         </main>
 
         {/* Right Discovery Rail (Desktop) */}
