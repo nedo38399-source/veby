@@ -47,12 +47,13 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
   const [price, setPrice] = useState('');
   const [prodCategory, setProdCategory] = useState('Audio Gear');
   const [condition, setCondition] = useState<'new' | 'like_new' | 'used'>('like_new');
-  const [location, setLocation] = useState(profile?.country || 'Global');
+  const [location, setLocation] = useState(profile?.country || t('countryGlobal'));
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
 
   const categories = ['All', 'Audio Gear', 'Photography', 'Design Tools', 'Digital Assets', 'Other'];
+  const categoryLabel: Record<string, string> = { 'All': t('categoryAll'), 'Audio Gear': t('categoryAudioGear'), 'Photography': t('categoryPhotography'), 'Design Tools': t('categoryDesignTools'), 'Digital Assets': t('categoryDigitalAssets'), 'Other': t('categoryOther') };
 
   const filtered = products.filter((p) => {
     if (p.status === 'removed' || blockedUserIds.includes(p.sellerId)) return false;
@@ -131,7 +132,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 : 'border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
-            {cat}
+            {categoryLabel[cat] || cat}
           </button>
         ))}
       </div>
@@ -175,7 +176,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   </h3>
                 </div>
                 <p className="mt-2 text-xs text-slate-500 truncate">
-                  {item.location || 'Global'} · {item.sellerName}
+                  {item.location || t('countryGlobal')} · {item.sellerName}
                 </p>
               </div>
             </button>
@@ -409,7 +410,7 @@ export const ProductDetailsView: React.FC<{
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5" />
-                {product.location || 'Global'}
+                {product.location || t('countryGlobal')}
               </span>
             </div>
             <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
