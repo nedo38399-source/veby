@@ -94,6 +94,14 @@ const routeFromPath = (pathname: string): ScreenRoute => {
   if (path === '/marketplace') return 'marketplace';
   if (path === '/search') return 'search';
   if (path === '/settings') return 'settings';
+  if (path === '/settings/privacy') return 'privacy_settings';
+  if (path === '/settings/blocked') return 'blocked_users';
+  if (path === '/settings/profile') return 'edit_profile';
+  if (path === '/help') return 'help_support';
+  if (path === '/admin') return 'admin_dashboard';
+  if (path === '/followers') return 'followers_following';
+  if (/^\\/product\\/[^/]+$/.test(path)) return 'product_details';
+  if (/^\\/community\\/[^/]+$/.test(path)) return 'community_details';
   if (path === '/terms') return 'terms';
   if (path === '/privacy') return 'privacy';
   if (/^\/post\/[^/]+$/.test(path)) return 'post_details';
@@ -173,13 +181,15 @@ const VybeShell: React.FC = () => {
   useEffect(() => {
     let nextPath: string | undefined;
     if (route === 'post_details' && selectedPost?.id) nextPath = '/post/' + encodeURIComponent(selectedPost.id);
+    else if (route === 'product_details' && selectedProduct?.id) nextPath = '/product/' + encodeURIComponent(selectedProduct.id);
+    else if (route === 'community_details' && selectedCommunity?.id) nextPath = '/community/' + encodeURIComponent(selectedCommunity.id);
     else if (route === 'profile' && selectedProfileUid) nextPath = '/u/' + encodeURIComponent(usersMap[selectedProfileUid]?.username || selectedProfileUid);
     else {
-      const paths: Partial<Record<ScreenRoute, string>> = { feed: '/feed', explore: '/explore', short_videos: '/videos', communities: '/communities', messages: '/messages', notifications: '/notifications', marketplace: '/marketplace', search: '/search', settings: '/settings', terms: '/terms', privacy: '/privacy' };
+      const paths: Partial<Record<ScreenRoute, string>> = { feed: '/feed', explore: '/explore', short_videos: '/videos', communities: '/communities', messages: '/messages', notifications: '/notifications', marketplace: '/marketplace', search: '/search', settings: '/settings', privacy_settings: '/settings/privacy', blocked_users: '/settings/blocked', edit_profile: '/settings/profile', help_support: '/help', admin_dashboard: '/admin', followers_following: '/followers', terms: '/terms', privacy: '/privacy' };
       nextPath = paths[route];
     }
     if (nextPath && window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
-  }, [route, selectedPost?.id, selectedProfileUid, usersMap]);
+  }, [route, selectedPost?.id, selectedProduct?.id, selectedCommunity?.id, selectedProfileUid, usersMap]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -190,6 +200,12 @@ const VybeShell: React.FC = () => {
       if (parts[0] === 'post' && parts[1]) {
         setPostLoading(true);
         getPostById(decodeURIComponent(parts[1])).then((post) => { setSelectedPost(post); setPostNotFoundError(!post); }).catch(() => setPostNotFoundError(true)).finally(() => setPostLoading(false));
+      } else if (parts[0] === 'product' && parts[1]) {
+        const item = products.find((entry) => entry.id === decodeURIComponent(parts[1]));
+        setSelectedProduct(item || null);
+      } else if (parts[0] === 'community' && parts[1]) {
+        const item = communities.find((entry) => entry.id === decodeURIComponent(parts[1]));
+        setSelectedCommunity(item || null);
       } else if (parts[0] === 'u' && parts[1]) {
         getUserByUsername(decodeURIComponent(parts[1])).then((user) => setSelectedProfileUid(user?.uid || 'not_found_' + parts[1])).catch(() => setSelectedProfileUid('not_found_' + parts[1]));
       }
@@ -680,11 +696,11 @@ const VybeShell: React.FC = () => {
       </header>
 
       {/* Email Verification Notice (for Email/Password accounts) */}
-      {!firebaseUser.emailVerified && (
+      {(!firebaseUser.emailVerified || verificationMsg) && (
         <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/60 px-4 py-2.5">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-200">
             <span>{verificationMsg || t('verifyEmailBanner')}</span>
-            <div className="flex items-center gap-2">
+            {!firebaseUser.emailVerified && <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={async () => {
@@ -707,7 +723,7 @@ const VybeShell: React.FC = () => {
               >
                 {t('refreshStatus')}
               </button>
-            </div>
+            </div>}
           </div>
         </div>
       )}
