@@ -53,12 +53,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
         setMediaUrls((prev) => [...prev, ...compressed].slice(0, 4));
       }
     } catch (err) {
-      console.error('VYBE post publish failed:', err);
-      const message = err instanceof Error ? err.message : String(err);
-      const permissionFailure = /permission|insufficient permissions|Missing or insufficient/i.test(message);
-      setError(permissionFailure
-        ? (language === 'ar' ? 'أكّد بريدك الإلكتروني أولاً لتتمكن من النشر.' : 'Please verify your email first to post.')
-        : t('errorGeneric'));
+      setError(err instanceof Error ? err.message : t('errorGeneric'));
     }
   };
 
@@ -103,7 +98,12 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       onPublished();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('errorGeneric'));
+      console.error('VYBE post publish failed:', err);
+      const message = err instanceof Error ? err.message : String(err);
+      const permissionFailure = /permission|insufficient permissions|Missing or insufficient/i.test(message);
+      setError(permissionFailure
+        ? (language === 'ar' ? 'أكّد بريدك الإلكتروني أولاً لتتمكن من النشر.' : 'Please verify your email first to post.')
+        : t('errorGeneric'));
     } finally {
       setBusy(false);
     }
@@ -260,6 +260,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             )}
           </div>
 
+          {!firebaseUser?.emailVerified && <p className="text-xs text-amber-600 dark:text-amber-400">{t('verifyPostHint')}</p>}
           {error && (
             <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{error}</p>
           )}
