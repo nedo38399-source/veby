@@ -324,6 +324,10 @@ export const AuthScreens: React.FC<{
           )}
         </div>
       </main>
+      <footer className="w-full max-w-6xl mx-auto px-6 pb-6 flex justify-center gap-5 text-xs text-slate-500">
+        <a href="/terms" className="hover:text-violet-600 underline">{t('termsOfService')}</a>
+        <a href="/privacy" className="hover:text-violet-600 underline">{t('privacyPolicy')}</a>
+      </footer>
     </div>
   );
 };
