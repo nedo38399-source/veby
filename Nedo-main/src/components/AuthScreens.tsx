@@ -124,7 +124,7 @@ export const AuthScreens: React.FC<{
 
           {authError && (
             <div className="mt-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-700 dark:text-rose-300">
-              <p className="font-medium">{authError}</p>
+              <p className="font-medium">{language === 'ar' ? (authError.includes('already exists') ? 'يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.' : authError.includes('Invalid email or password') ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : authError.includes('at least 6 characters') ? 'يجب ألا تقل كلمة المرور عن 6 أحرف.' : authError.includes('Firebase Console') ? 'طريقة تسجيل الدخول هذه غير مفعّلة حالياً.' : t('errorGeneric')) : authError}</p>
               {authError.includes('Firebase Console') && (
                 <p className="mt-1 opacity-80">{t('providerSetupHint')}</p>
               )}
