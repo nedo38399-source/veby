@@ -381,6 +381,10 @@ const VybeShell: React.FC = () => {
     return <SplashScreen />;
   }
 
+  if (route === 'not_found') {
+    return <div className="min-h-screen bg-slate-50 dark:bg-[#070B19] flex items-center justify-center p-6"><div className="max-w-md text-center space-y-3"><h1 className="font-display text-2xl font-bold">{language === 'ar' ? 'الصفحة غير موجودة' : 'Page not found'}</h1><p className="text-sm text-slate-500">{language === 'ar' ? 'الرابط الذي فتحته غير متاح.' : 'The page you opened is unavailable.'}</p><button type="button" onClick={() => { window.history.pushState({}, '', '/feed'); setRoute('feed'); }} className="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm">{t('navHome')}</button></div></div>;
+  }
+
   if (route === 'terms' || route === 'privacy') {
     return <div className="min-h-screen bg-slate-50 dark:bg-[#070B19] p-4 sm:p-8"><LegalPage kind={route} onBack={() => setRoute('feed')} /></div>;
   }
