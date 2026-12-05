@@ -192,6 +192,15 @@ const VybeShell: React.FC = () => {
   }, [route, selectedPost?.id, selectedProduct?.id, selectedCommunity?.id, selectedProfileUid, usersMap]);
 
   useEffect(() => {
+    const parts = window.location.pathname.split('/').filter(Boolean);
+    if (route === 'product_details' && parts[0] === 'product' && parts[1] && products.length) {
+      setSelectedProduct(products.find((entry) => entry.id === decodeURIComponent(parts[1])) || null);
+    }
+    if (route === 'community_details' && parts[0] === 'community' && parts[1] && communities.length) {
+      setSelectedCommunity(communities.find((entry) => entry.id === decodeURIComponent(parts[1])) || null);
+    }
+  }, [route, products, communities]);
+  useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname;
       const nextRoute = routeFromPath(path);
