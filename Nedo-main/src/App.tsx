@@ -100,8 +100,8 @@ const routeFromPath = (pathname: string): ScreenRoute => {
   if (path === '/help') return 'help_support';
   if (path === '/admin') return 'admin_dashboard';
   if (path === '/followers') return 'followers_following';
-  if (/^\\/product\\/[^/]+$/.test(path)) return 'product_details';
-  if (/^\\/community\\/[^/]+$/.test(path)) return 'community_details';
+  if (/^\/product\/[^/]+$/.test(path)) return 'product_details';
+  if (/^\/community\/[^/]+$/.test(path)) return 'community_details';
   if (path === '/terms') return 'terms';
   if (path === '/privacy') return 'privacy';
   if (/^\/post\/[^/]+$/.test(path)) return 'post_details';
@@ -221,7 +221,7 @@ const VybeShell: React.FC = () => {
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [products, communities]);
   useEffect(() => {
     seenNotificationIdsRef.current = null;
     setNotificationsReady(false);
