@@ -274,7 +274,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             </button>
             <button
               type="submit"
-              disabled={busy || (!firebaseUser?.emailVerified && !editingPost)}
+              disabled={busy || (!firebaseUser?.emailVerified)}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-semibold hover:from-violet-700 hover:to-blue-700 disabled:opacity-50 min-h-[44px]"
             >
               {busy ? t('loading') : editingPost ? t('save') : t('publish')}
