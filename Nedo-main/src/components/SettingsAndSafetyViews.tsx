@@ -110,7 +110,7 @@ export const SettingsView: React.FC<{
       )}
 
       {/* Platform Authority / Super Admin Setup */}
-      {authorityLoaded && (
+      {authorityLoaded && firebaseUser && systemAuthority?.superAdminUid === firebaseUser.uid && (
         <section className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-gradient-to-br from-amber-50/60 to-white dark:from-[#16192C] dark:to-[#0D1426] p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
