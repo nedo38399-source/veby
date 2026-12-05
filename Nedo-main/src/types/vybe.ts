@@ -27,7 +27,10 @@ export type ScreenRoute =
   | 'report_content'
   | 'blocked_users'
   | 'post_details'
-  | 'admin_dashboard';
+  | 'admin_dashboard'
+  | 'terms'
+  | 'privacy'
+  | 'not_found';
 
 export type AdminRole = 'super_admin' | 'admin' | 'moderator';
 

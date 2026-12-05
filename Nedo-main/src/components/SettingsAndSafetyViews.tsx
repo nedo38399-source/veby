@@ -110,7 +110,7 @@ export const SettingsView: React.FC<{
       )}
 
       {/* Platform Authority / Super Admin Setup */}
-      {authorityLoaded && (
+      {authorityLoaded && firebaseUser && systemAuthority?.superAdminUid === firebaseUser.uid && (
         <section className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-gradient-to-br from-amber-50/60 to-white dark:from-[#16192C] dark:to-[#0D1426] p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
@@ -249,11 +249,11 @@ export const SettingsView: React.FC<{
                 onChange={(e) => setVerifyCategory(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs"
               >
-                <option value="Creator">Digital Creator</option>
-                <option value="Artist & Musician">Artist & Musician</option>
-                <option value="Public Figure">Public Figure</option>
-                <option value="Brand & Studio">Brand & Studio</option>
-                <option value="Developer & Builder">Developer & Builder</option>
+                <option value="Creator">{t('verifyTypeCreator')}</option>
+                <option value="Artist & Musician">{t('verifyTypeArtist')}</option>
+                <option value="Public Figure">{t('verifyTypePublicFigure')}</option>
+                <option value="Brand & Studio">{t('verifyTypeBrand')}</option>
+                <option value="Developer & Builder">{t('verifyTypeDeveloper')}</option>
               </select>
               <textarea
                 rows={2}
@@ -443,9 +443,9 @@ export const SettingsView: React.FC<{
         <p className="text-xs text-slate-600 dark:text-slate-300">{t('monetizationPreviewDesc')}</p>
         <div className="grid sm:grid-cols-3 gap-3 pt-1">
           {[
-            { name: 'Free', price: '$0/mo', note: 'Core feed, communities, DMs' },
-            { name: 'VYBE Pro', price: '$9/mo', note: 'Verified badge & analytics' },
-            { name: 'Creator Studio', price: '$19/mo', note: 'Sponsored boosts & 0% market fee' },
+            { name: t('planFree'), price: '$0/mo', note: t('planFreeDesc') },
+            { name: t('planPro'), price: t('comingSoon'), note: t('planProDesc') },
+            { name: t('planCreatorStudio'), price: t('comingSoon'), note: t('planCreatorDesc') },
           ].map((tier) => (
             <div
               key={tier.name}

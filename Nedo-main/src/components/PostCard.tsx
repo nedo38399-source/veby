@@ -457,6 +457,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             <button
               type="button"
               onClick={handleLike}
+              aria-label={t('likePost')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors min-h-[40px] ${
                 liked
                   ? 'text-rose-600 bg-rose-50 dark:bg-rose-950/40'
@@ -470,6 +471,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             <button
               type="button"
               onClick={handleToggleComments}
+              aria-label={t('comments')}
               aria-expanded={commentsOpen}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors min-h-[40px] ${
                 commentsOpen
@@ -484,6 +486,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             <button
               type="button"
               onClick={handleShare}
+              aria-label={t('sharePost')}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors min-h-[40px]"
             >
               <Share2 className="w-4 h-4" />

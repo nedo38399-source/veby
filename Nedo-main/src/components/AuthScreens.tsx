@@ -33,6 +33,7 @@ export const AuthScreens: React.FC<{
   const [country, setCountry] = useState('Global');
   const [busy, setBusy] = useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
+  const [legalAccepted, setLegalAccepted] = useState(false);
 
   const BackIcon = isRTL ? ArrowRight : ArrowLeft;
 
@@ -123,7 +124,7 @@ export const AuthScreens: React.FC<{
 
           {authError && (
             <div className="mt-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-700 dark:text-rose-300">
-              <p className="font-medium">{authError}</p>
+              <p className="font-medium">{language === 'ar' ? (authError.includes('already exists') ? 'يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.' : authError.includes('Invalid email or password') ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : authError.includes('at least 6 characters') ? 'يجب ألا تقل كلمة المرور عن 6 أحرف.' : authError.includes('Firebase Console') ? 'طريقة تسجيل الدخول هذه غير مفعّلة حالياً.' : t('errorGeneric')) : authError}</p>
               {authError.includes('Firebase Console') && (
                 <p className="mt-1 opacity-80">{t('providerSetupHint')}</p>
               )}
@@ -178,7 +179,7 @@ export const AuthScreens: React.FC<{
 
               <div className="relative py-2 flex items-center">
                 <div className="flex-1 border-t border-slate-200 dark:border-slate-800" />
-                <span className="px-3 text-xs text-slate-400">or</span>
+                <span className="px-3 text-xs text-slate-400">{t('orDivider')}</span>
                 <div className="flex-1 border-t border-slate-200 dark:border-slate-800" />
               </div>
             </div>
@@ -222,12 +223,15 @@ export const AuthScreens: React.FC<{
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                       {t('country')}
                     </label>
-                    <input
-                      type="text"
+                    <select
+                      required
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
                       className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
-                    />
+                    >
+                      <option value="Global">{t('countryGlobal')}</option>
+                      {['Egypt','Saudi Arabia','United Arab Emirates','Kuwait','Qatar','Bahrain','Oman','Jordan','Lebanon','Iraq','Morocco','Algeria','Tunisia','Libya','Sudan','United States','United Kingdom','Canada','Australia','India','Pakistan','Turkey','Germany','France','Italy','Spain','Brazil','Nigeria','South Africa'].map((name) => <option key={name} value={name}>{name}</option>)}
+                    </select>
                   </div>
                 </div>
               </>
@@ -282,9 +286,15 @@ export const AuthScreens: React.FC<{
               </div>
             )}
 
+            {mode === 'signup' && (
+              <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <input type="checkbox" required checked={legalAccepted} onChange={(e) => setLegalAccepted(e.target.checked)} className="mt-0.5 accent-violet-600" />
+                <span>{t('agreeLegal')} <a href="/terms" className="text-violet-600 dark:text-cyan-400 underline">{t('termsOfService')}</a> · <a href="/privacy" className="text-violet-600 dark:text-cyan-400 underline">{t('privacyPolicy')}</a></span>
+              </label>
+            )}
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy || (mode === 'signup' && !legalAccepted)}
               className="w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-700 hover:to-blue-700 text-white font-semibold text-sm transition-all disabled:opacity-60 min-h-[44px]"
             >
               {busy
@@ -314,6 +324,10 @@ export const AuthScreens: React.FC<{
           )}
         </div>
       </main>
+      <footer className="w-full max-w-6xl mx-auto px-6 pb-6 flex justify-center gap-5 text-xs text-slate-500">
+        <a href="/terms" className="hover:text-violet-600 underline">{t('termsOfService')}</a>
+        <a href="/privacy" className="hover:text-violet-600 underline">{t('privacyPolicy')}</a>
+      </footer>
     </div>
   );
 };

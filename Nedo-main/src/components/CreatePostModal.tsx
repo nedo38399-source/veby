@@ -22,8 +22,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   onClose,
   onPublished,
 }) => {
-  const { profile } = useAuth();
-  const { t } = useLanguage();
+  const { profile, firebaseUser } = useAuth();
+  const { t, language } = useLanguage();
 
   const [type, setType] = useState<PostType>(editingPost?.type || 'text');
   const [content, setContent] = useState(editingPost?.content || '');
@@ -60,6 +60,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile) return;
+    if (!firebaseUser?.emailVerified) {
+      setError(language === 'ar' ? 'أكّد بريدك الإلكتروني أولاً لتتمكن من النشر.' : 'Please verify your email first to post.');
+      return;
+    }
     if (!content.trim() && mediaUrls.length === 0 && !videoUrl.trim()) {
       setError('Add text or media before publishing.');
       return;
@@ -94,7 +98,12 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       onPublished();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('errorGeneric'));
+      console.error('VYBE post publish failed:', err);
+      const message = err instanceof Error ? err.message : String(err);
+      const permissionFailure = /permission|insufficient permissions|Missing or insufficient/i.test(message);
+      setError(permissionFailure
+        ? (language === 'ar' ? 'أكّد بريدك الإلكتروني أولاً لتتمكن من النشر.' : 'Please verify your email first to post.')
+        : t('errorGeneric'));
     } finally {
       setBusy(false);
     }
@@ -251,6 +260,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             )}
           </div>
 
+          {!firebaseUser?.emailVerified && <p className="text-xs text-amber-600 dark:text-amber-400">{t('verifyPostHint')}</p>}
           {error && (
             <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{error}</p>
           )}
@@ -265,7 +275,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             </button>
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy || (!firebaseUser?.emailVerified)}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-semibold hover:from-violet-700 hover:to-blue-700 disabled:opacity-50 min-h-[44px]"
             >
               {busy ? t('loading') : editingPost ? t('save') : t('publish')}

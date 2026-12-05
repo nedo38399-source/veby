@@ -501,7 +501,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await updateProfile(cred.user, { displayName: signupExtra.displayName }).catch(() => {});
       }
       await ensureUserDocuments(cred.user, signupExtra);
-      await sendEmailVerification(cred.user).catch(() => {});
+      await sendEmailVerification(cred.user);
     } catch (err) {
       delete pendingSignupExtraRef.current[emailKey];
       const m = mapAuthError(err);
