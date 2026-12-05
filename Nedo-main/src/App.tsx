@@ -112,6 +112,7 @@ const VybeShell: React.FC = () => {
     logout,
   } = useAuth();
   const { t, language, setLanguage, isRTL } = useLanguage();
+  useEffect(() => { document.title = language === 'ar' ? 'VYBE — تواصل. أبدع. اكتشف.' : 'VYBE — Connect. Create. Discover.'; }, [language]);
   const { resolvedTheme, setTheme } = useTheme();
 
   const [splashDone, setSplashDone] = useState(false);
@@ -378,6 +379,10 @@ const VybeShell: React.FC = () => {
 
   if (!splashDone || !isAuthReady) {
     return <SplashScreen />;
+  }
+
+  if (route === 'terms' || route === 'privacy') {
+    return <div className="min-h-screen bg-slate-50 dark:bg-[#070B19] p-4 sm:p-8"><LegalPage kind={route} onBack={() => setRoute('feed')} /></div>;
   }
 
   if (!firebaseUser || !profile) {
