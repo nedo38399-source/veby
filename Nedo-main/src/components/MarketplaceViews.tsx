@@ -292,6 +292,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   {t('addImages')}
                 </label>
                 <input
+                  id="marketplace-images"
                   type="file"
                   accept="image/*"
                   multiple
@@ -309,10 +310,10 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       setFormError(err instanceof Error ? err.message : t('errorGeneric'));
                     }
                   }}
-                  className="text-xs text-slate-600 dark:text-slate-300"
+                  className="sr-only"
                   aria-label={t('addImages')}
                 />
-                <p className="text-[11px] text-slate-500">{t('filePickerHint')}</p>
+                <label htmlFor="marketplace-images" className="inline-flex cursor-pointer items-center rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs text-slate-700 dark:text-slate-300">{imageUrls.length ? `${imageUrls.length} ${t('filesSelected')}` : t('chooseFiles')}</label>
               </div>
               {formError && <p className="text-xs text-rose-600">{formError}</p>}
               <button
