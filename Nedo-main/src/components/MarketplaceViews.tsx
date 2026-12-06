@@ -256,7 +256,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   >
                     {categories.filter((c) => c !== 'All').map((c) => (
                       <option key={c} value={c}>
-                        {c}
+                        {categoryLabel[c] || c}
                       </option>
                     ))}
                   </select>
@@ -267,7 +267,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   </label>
                   <input
                     type="text"
-                    value={location}
+                    value={location === 'Global' || location === 'عالمي' ? t('countryGlobal') : location}
                     onChange={(e) => setLocation(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
                   />
@@ -310,7 +310,9 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                     }
                   }}
                   className="text-xs text-slate-600 dark:text-slate-300"
+                  aria-label={t('addImages')}
                 />
+                <p className="text-[11px] text-slate-500">{t('filePickerHint')}</p>
               </div>
               {formError && <p className="text-xs text-rose-600">{formError}</p>}
               <button
