@@ -18,6 +18,7 @@ import {
   onSnapshot,
   serverTimestamp,
   setDoc,
+  runTransaction,
 } from 'firebase/firestore';
 import {
   appleProvider,
@@ -160,8 +161,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           newPublic.photoURL = user.photoURL;
         }
         try {
-          await setDoc(publicRef, newPublic);
+          const usernameRef = doc(db, 'usernames', username.toLowerCase());
+          await runTransaction(db, async (tx) => {
+            const [existingProfile, reservation] = await Promise.all([tx.get(publicRef), tx.get(usernameRef)]);
+            if (existingProfile.exists()) return;
+            if (reservation.exists() && reservation.data().uid !== user.uid) throw new Error('usernameTaken');
+            tx.set(usernameRef, { uid: user.uid, createdAt: serverTimestamp() });
+            tx.set(publicRef, newPublic);
+          });
         } catch (err) {
+          if (err instanceof Error && err.message === 'usernameTaken') throw err;
           handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`);
         }
         const created = await getDoc(publicRef);
