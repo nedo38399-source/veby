@@ -319,7 +319,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
       setCount((c) => Math.max(0, c + (nowMember ? 1 : -1)));
       await loadMembers();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : t('errorGeneric'));
+      setActionError(t('communityActionFailed'));
     } finally {
       setBusyJoin(false);
     }
@@ -478,7 +478,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
                       await setCommunityMemberRole(community.id, m.userId, nextRole);
                       await loadMembers();
                     } catch (err) {
-                      setActionError(err instanceof Error ? err.message : t('errorGeneric'));
+                      setActionError(t('communityActionFailed'));
                     } finally {
                       setBusyRoleUid(null);
                     }
