@@ -499,8 +499,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       username: params.username.trim(),
       country: params.country.trim(),
     };
-    pendingSignupExtraRef.current[emailKey] = signupExtra;
+    const requestedHandle = signupExtra.username.toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 30);
     try {
+      if (requestedHandle.length < 3) throw new Error('Username must be at least 3 characters.');
+      const handleReservation = await getDoc(doc(db, 'usernames', requestedHandle));
+      if (handleReservation.exists()) throw new Error('usernameTaken');
+      pendingSignupExtraRef.current[emailKey] = signupExtra;
       const cred = await createUserWithEmailAndPassword(
         auth,
         trimmedEmail,
