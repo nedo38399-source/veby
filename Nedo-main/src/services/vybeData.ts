@@ -2453,19 +2453,7 @@ export async function adminReviewVerificationRequest(params: {
       targetId: params.request.id,
       summary: `${params.decision} verification request for @${params.request.username}`,
     });
-    await setDoc(doc(db, 'notifications', makeId('notif')), {
-      recipientId: params.request.userId,
-      actorId: params.actor.uid,
-      actorName: params.actor.displayName.slice(0, 60),
-      type: 'verification',
-      targetId: params.request.id,
-      message:
-        params.decision === 'approved'
-          ? 'Your VYBE verification badge request was approved!'
-          : `Your verification request was declined${params.reviewerNote ? `: ${params.reviewerNote}` : '.'}`,
-      read: false,
-      createdAt: serverTimestamp(),
-    }).catch(() => {});
+    await createNotification({ recipientId: params.request.userId, actor: params.actor, type: 'verification', targetId: params.request.id, message: '' }).catch(() => {});
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, path);
   }
@@ -2518,19 +2506,7 @@ export async function adminReviewAppeal(params: {
       targetId: params.appeal.id,
       summary: `${params.decision} ${params.appeal.targetType} appeal for ${params.appeal.userId}`,
     });
-    await setDoc(doc(db, 'notifications', makeId('notif')), {
-      recipientId: params.appeal.userId,
-      actorId: params.actor.uid,
-      actorName: params.actor.displayName.slice(0, 60),
-      type: 'appeal',
-      targetId: params.appeal.id,
-      message:
-        params.decision === 'approved'
-          ? 'Your moderation appeal was approved and access has been restored.'
-          : `Your appeal was reviewed and upheld${params.reviewerNote ? `: ${params.reviewerNote}` : '.'}`,
-      read: false,
-      createdAt: serverTimestamp(),
-    }).catch(() => {});
+    await createNotification({ recipientId: params.appeal.userId, actor: params.actor, type: 'appeal', targetId: params.appeal.id, message: '' }).catch(() => {});
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, path);
   }
