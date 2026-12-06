@@ -121,7 +121,6 @@ const VybeShell: React.FC = () => {
   } = useAuth();
   const { t, language, setLanguage, isRTL } = useLanguage();
   useEffect(() => { document.title = language === 'ar' ? 'VYBE — تواصل. أبدع. اكتشف.' : 'VYBE — Connect. Create. Discover.'; }, [language]);
-  useEffect(() => { if ((!firebaseUser || !profile) && route !== 'terms' && route !== 'privacy' && window.location.pathname !== '/') window.history.replaceState({}, '', '/'); }, [firebaseUser, profile, route]);
   const { resolvedTheme, setTheme } = useTheme();
 
   const [splashDone, setSplashDone] = useState(false);
@@ -130,6 +129,7 @@ const VybeShell: React.FC = () => {
   );
   const [authMode, setAuthMode] = useState<AuthScreenMode>('login');
   const [route, setRoute] = useState<ScreenRoute>(() => routeFromPath(window.location.pathname));
+  useEffect(() => { if ((!firebaseUser || !profile) && route !== 'terms' && route !== 'privacy' && window.location.pathname !== '/') window.history.replaceState({}, '', '/'); }, [firebaseUser, profile, route]);
 
   // Shared live datasets
   const [posts, setPosts] = useState<Post[]>([]);
