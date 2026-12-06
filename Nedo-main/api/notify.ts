@@ -36,16 +36,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!adminSnap.exists && authority.data()?.superAdminUid !== decoded.uid) return res.status(403).json({ error: 'Not allowed' });
     }
     if (targetId && !/^[A-Za-z0-9_-]{1,260}$/.test(targetId)) return res.status(400).json({ error: 'Invalid target' });
-    let message = 'لديك إشعار جديد على VYBE';
+    const recipientPrivate = await db.collection('users').doc(recipientId).collection('private').doc('info').get();
+    const arabic = recipientPrivate.data()?.language === 'ar';
+    let message = arabic ? 'لديك إشعار جديد على VYBE' : 'You have a new notification on VYBE';
     const actorName = String(actor.displayName || 'VYBE').slice(0,60);
-    if (type === 'follow') message = 'بدأ بمتابعتك';
-    if (type === 'like') message = 'أعجب بمنشورك';
-    if (type === 'comment') message = 'علّق على منشورك';
-    if (type === 'mention') message = 'أشار إليك في منشور';
-    if (type === 'message') message = 'أرسل إليك رسالة';
-    if (type === 'community') message = 'لديك تحديث جديد في مجتمعك';
-    if (type === 'verification') message = 'تم تحديث طلب التوثيق الخاص بك';
-    if (type === 'appeal') message = 'تم تحديث طلب الاستئناف الخاص بك';
+    const messages: Record<string, [string,string]> = {
+      follow: ['بدأ بمتابعتك', 'started following you'], like: ['أعجب بمنشورك', 'liked your post'],
+      comment: ['علّق على منشورك', 'commented on your post'], mention: ['أشار إليك في منشور', 'mentioned you in a post'],
+      message: ['أرسل إليك رسالة', 'sent you a message'], community: ['لديك تحديث جديد في مجتمعك', 'there is a new community update'],
+      verification: ['تم تحديث طلب التوثيق الخاص بك', 'your verification request was updated'], appeal: ['تم تحديث طلب الاستئناف الخاص بك', 'your appeal was updated']
+    };
+    if (messages[type]) message = messages[type][arabic ? 0 : 1];
     if (type === 'follow' && !(await db.collection('follows').doc(decoded.uid + '_' + recipientId).get()).exists) return res.status(403).json({ error: 'Follow relationship not found' });
     if (['like','comment','mention'].includes(type)) {
       if (!targetId) return res.status(400).json({ error: 'Post target required' });
