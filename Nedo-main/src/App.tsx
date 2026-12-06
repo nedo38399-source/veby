@@ -179,19 +179,6 @@ const VybeShell: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    let nextPath: string | undefined;
-    if (route === 'post_details' && selectedPost?.id) nextPath = '/post/' + encodeURIComponent(selectedPost.id);
-    else if (route === 'product_details' && selectedProduct?.id) nextPath = '/product/' + encodeURIComponent(selectedProduct.id);
-    else if (route === 'community_details' && selectedCommunity?.id) nextPath = '/community/' + encodeURIComponent(selectedCommunity.id);
-    else if (route === 'profile' && selectedProfileUid) nextPath = '/u/' + encodeURIComponent(usersMap[selectedProfileUid]?.username || selectedProfileUid);
-    else {
-      const paths: Partial<Record<ScreenRoute, string>> = { feed: '/feed', explore: '/explore', short_videos: '/videos', communities: '/communities', messages: '/messages', notifications: '/notifications', marketplace: '/marketplace', search: '/search', settings: '/settings', privacy_settings: '/settings/privacy', blocked_users: '/settings/blocked', edit_profile: '/settings/profile', help_support: '/help', admin_dashboard: '/admin', followers_following: '/followers', terms: '/terms', privacy: '/privacy' };
-      nextPath = paths[route];
-    }
-    if (nextPath && window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
-  }, [route, selectedPost?.id, selectedProduct?.id, selectedCommunity?.id, selectedProfileUid, usersMap]);
-
-  useEffect(() => {
     const parts = window.location.pathname.split('/').filter(Boolean);
     if (route === 'product_details' && parts[0] === 'product' && parts[1] && products.length) {
       setSelectedProduct(products.find((entry) => entry.id === decodeURIComponent(parts[1])) || null);
@@ -292,6 +279,19 @@ const VybeShell: React.FC = () => {
   }, [hydratedUsersMap, users, profile]);
 
   const usersMapRef = useRef(usersMap);
+
+  useEffect(() => {
+    let nextPath: string | undefined;
+    if (route === 'post_details' && selectedPost?.id) nextPath = '/post/' + encodeURIComponent(selectedPost.id);
+    else if (route === 'product_details' && selectedProduct?.id) nextPath = '/product/' + encodeURIComponent(selectedProduct.id);
+    else if (route === 'community_details' && selectedCommunity?.id) nextPath = '/community/' + encodeURIComponent(selectedCommunity.id);
+    else if (route === 'profile' && selectedProfileUid) nextPath = '/u/' + encodeURIComponent(usersMap[selectedProfileUid]?.username || selectedProfileUid);
+    else {
+      const paths: Partial<Record<ScreenRoute, string>> = { feed: '/feed', explore: '/explore', short_videos: '/videos', communities: '/communities', messages: '/messages', notifications: '/notifications', marketplace: '/marketplace', search: '/search', settings: '/settings', privacy_settings: '/settings/privacy', blocked_users: '/settings/blocked', edit_profile: '/settings/profile', help_support: '/help', admin_dashboard: '/admin', followers_following: '/followers', terms: '/terms', privacy: '/privacy' };
+      nextPath = paths[route];
+    }
+    if (nextPath && window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
+  }, [route, selectedPost?.id, selectedProduct?.id, selectedCommunity?.id, selectedProfileUid, usersMap]);
   usersMapRef.current = usersMap;
 
   const requestHydrateUsers = useCallback(
