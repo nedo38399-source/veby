@@ -121,6 +121,7 @@ const VybeShell: React.FC = () => {
   } = useAuth();
   const { t, language, setLanguage, isRTL } = useLanguage();
   useEffect(() => { document.title = language === 'ar' ? 'VYBE — تواصل. أبدع. اكتشف.' : 'VYBE — Connect. Create. Discover.'; }, [language]);
+  useEffect(() => { if ((!firebaseUser || !profile) && route !== 'terms' && route !== 'privacy' && window.location.pathname !== '/') window.history.replaceState({}, '', '/'); }, [firebaseUser, profile, route]);
   const { resolvedTheme, setTheme } = useTheme();
 
   const [splashDone, setSplashDone] = useState(false);
@@ -1151,8 +1152,8 @@ const VybeShell: React.FC = () => {
             />
           )}
           <footer className="mt-8 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-4 text-xs text-slate-500">
-            <button type="button" onClick={() => setRoute('terms')} className="hover:text-violet-600">{t('termsOfService')}</button>
-            <button type="button" onClick={() => setRoute('privacy')} className="hover:text-violet-600">{t('privacyPolicy')}</button>
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-violet-600">{t('termsOfService')}</a>
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-violet-600">{t('privacyPolicy')}</a>
           </footer>
         </main>
 
