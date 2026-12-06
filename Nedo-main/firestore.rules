@@ -613,7 +613,7 @@ service cloud.firestore {
     }
 
     match /usernames/{handle} {
-      allow get: if isSignedIn();
+      allow get: if true;
       allow list: if false;
       allow create: if isSignedIn() && isNotSuspended() &&
         handle.matches('^[a-zA-Z0-9_.]{3,30}$') &&
