@@ -559,7 +559,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               <span>{t('creatorStatsTitle')}</span>
             </h2>
             <span className="text-xs font-mono text-violet-600 dark:text-cyan-400 tabular-nums">
-              {creatorStats.avgPerPost} avg/post
+              <span dir="ltr">{creatorStats.avgPerPost}</span> {t('avgPerPost')}
             </span>
           </div>
           <div className="grid grid-cols-4 gap-2 text-center">
