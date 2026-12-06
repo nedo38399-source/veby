@@ -358,10 +358,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   <UserAvatar src={info.photoURL} name={info.displayName} sizeClass="w-11 h-11" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-white min-w-0 break-words line-clamp-2">
                         {info.displayName}
                       </span>
-                      <span className="text-[11px] text-slate-400 shrink-0">
+                      <span className="text-[11px] text-slate-400 shrink-0" dir="ltr">
                         {formatRelativeTime(conv.lastMessageAt, language)}
                       </span>
                     </div>
@@ -418,10 +418,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 >
                   <UserAvatar src={other.photoURL} name={other.displayName} sizeClass="w-10 h-10" />
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white min-w-0 break-words line-clamp-2">
                       {other.displayName}
                     </p>
-                    <p className="text-xs text-slate-500 truncate">@{other.username}</p>
+                    <p className="text-xs text-slate-500 truncate" dir="ltr">@{other.username}</p>
                   </div>
                 </button>
               </div>

@@ -120,13 +120,13 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
         className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1426] text-sm text-slate-900 dark:text-white min-h-[44px]"
       />
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 overflow-x-auto overflow-y-hidden px-2 -mx-2 pb-2 scroll-px-2 snap-x">
         {categories.map((cat) => (
           <button
             key={cat}
             type="button"
             onClick={() => setCategory(cat)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap min-h-[38px] ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap min-h-[38px] shrink-0 snap-start ${
               category === cat
                 ? 'bg-violet-600 text-white'
                 : 'border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
@@ -167,7 +167,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-slate-500">{item.category}</span>
-                    <span className="font-mono text-sm font-bold text-violet-600 dark:text-cyan-400 tabular-nums">
+                    <span className="font-mono text-sm font-bold text-violet-600 dark:text-cyan-400 tabular-nums" dir="ltr">
                       ${item.price}
                     </span>
                   </div>
@@ -398,7 +398,7 @@ export const ProductDetailsView: React.FC<{
               <span className="text-xs font-semibold text-violet-600 dark:text-cyan-400">
                 {product.category}
               </span>
-              <span className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+              <span className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums" dir="ltr">
                 ${product.price}
               </span>
             </div>

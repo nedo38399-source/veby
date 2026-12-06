@@ -155,7 +155,7 @@ export const AuthScreens: React.FC<{
                 }}
                 className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 py-2.5 px-4 text-sm font-medium text-slate-900 dark:text-white transition-colors min-h-[44px]"
               >
-                <span className="w-4 h-4 rounded-full bg-gradient-to-tr from-blue-600 via-violet-600 to-cyan-500 inline-block" />
+                <svg aria-hidden="true" viewBox="0 0 48 48" className="w-5 h-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.05 13.22l7.98 6.19C12.93 13.72 18.02 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.25 5.48-4.73 7.18l7.72 5.99c4.5-4.16 7.08-10.29 7.08-17.64Z"/><path fill="#FBBC05" d="M11.03 28.59A14.4 14.4 0 0 1 10.25 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 3.05 10.78l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.88-5.81l-7.72-5.99c-2.14 1.44-4.88 2.3-8.16 2.3-5.98 0-11.07-4.22-12.97-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
                 <span>{t('continueWithGoogle')}</span>
               </button>
 
@@ -230,7 +230,7 @@ export const AuthScreens: React.FC<{
                       className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
                     >
                       <option value="Global">{t('countryGlobal')}</option>
-                      {['Egypt','Saudi Arabia','United Arab Emirates','Kuwait','Qatar','Bahrain','Oman','Jordan','Lebanon','Iraq','Morocco','Algeria','Tunisia','Libya','Sudan','United States','United Kingdom','Canada','Australia','India','Pakistan','Turkey','Germany','France','Italy','Spain','Brazil','Nigeria','South Africa'].map((name) => <option key={name} value={name}>{name}</option>)}
+                      {[{name:'Egypt',key:'countryEgypt'},{name:'Saudi Arabia',key:'countrySaudiArabia'},{name:'United Arab Emirates',key:'countryUAE'},{name:'Kuwait',key:'countryKuwait'},{name:'Qatar',key:'countryQatar'},{name:'Bahrain',key:'countryBahrain'},{name:'Oman',key:'countryOman'},{name:'Jordan',key:'countryJordan'},{name:'Lebanon',key:'countryLebanon'},{name:'Iraq',key:'countryIraq'},{name:'Morocco',key:'countryMorocco'},{name:'Algeria',key:'countryAlgeria'},{name:'Tunisia',key:'countryTunisia'},{name:'Libya',key:'countryLibya'},{name:'Sudan',key:'countrySudan'},{name:'United States',key:'countryUSA'},{name:'United Kingdom',key:'countryUK'},{name:'Canada',key:'countryCanada'},{name:'Australia',key:'countryAustralia'},{name:'India',key:'countryIndia'},{name:'Pakistan',key:'countryPakistan'},{name:'Turkey',key:'countryTurkey'},{name:'Germany',key:'countryGermany'},{name:'France',key:'countryFrance'},{name:'Italy',key:'countryItaly'},{name:'Spain',key:'countrySpain'},{name:'Brazil',key:'countryBrazil'},{name:'Nigeria',key:'countryNigeria'},{name:'South Africa',key:'countrySouthAfrica'}].map(({name,key}) => <option key={name} value={name}>{t(key as any)}</option>)}
                     </select>
                   </div>
                 </div>
@@ -289,7 +289,7 @@ export const AuthScreens: React.FC<{
             {mode === 'signup' && (
               <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
                 <input type="checkbox" required checked={legalAccepted} onChange={(e) => setLegalAccepted(e.target.checked)} className="mt-0.5 accent-violet-600" />
-                <span>{t('agreeLegal')} <a href="/terms" className="text-violet-600 dark:text-cyan-400 underline">{t('termsOfService')}</a> · <a href="/privacy" className="text-violet-600 dark:text-cyan-400 underline">{t('privacyPolicy')}</a></span>
+                <span>{t('agreeLegal')} <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-violet-600 dark:text-cyan-400 underline">{t('termsOfService')}</a> · <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-violet-600 dark:text-cyan-400 underline">{t('privacyPolicy')}</a></span>
               </label>
             )}
             <button
@@ -325,8 +325,8 @@ export const AuthScreens: React.FC<{
         </div>
       </main>
       <footer className="w-full max-w-6xl mx-auto px-6 pb-6 flex justify-center gap-5 text-xs text-slate-500">
-        <a href="/terms" className="hover:text-violet-600 underline">{t('termsOfService')}</a>
-        <a href="/privacy" className="hover:text-violet-600 underline">{t('privacyPolicy')}</a>
+        <a href="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-violet-600 underline">{t('termsOfService')}</a>
+        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-violet-600 underline">{t('privacyPolicy')}</a>
       </footer>
     </div>
   );

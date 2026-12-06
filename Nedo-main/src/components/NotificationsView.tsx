@@ -96,7 +96,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                 : 'border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
-            {cat === 'all' ? t('allNotifications') : cat}
+            {t(cat === 'all' ? 'allNotifications' : cat === 'follow' ? 'filterFollow' : cat === 'like' ? 'filterLike' : cat === 'comment' ? 'filterComment' : cat === 'message' ? 'filterMessage' : cat === 'verification' ? 'filterVerification' : 'filterAppeal')}
           </button>
         ))}
       </div>
@@ -127,7 +127,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-slate-900 dark:text-white">{n.message}</p>
                   <p className="mt-0.5 text-xs text-slate-500">
-                    {formatRelativeTime(n.createdAt, language)}
+                    <span dir="ltr">{formatRelativeTime(n.createdAt, language)}</span>
                   </p>
                 </div>
                 <div className="shrink-0">{iconForType(n.type)}</div>

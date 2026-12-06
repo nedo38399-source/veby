@@ -14,14 +14,14 @@ export const LegalPage: React.FC<{ kind: LegalPageKind; onBack: () => void }> = 
         ['إعلانات السوق', 'المستخدم مسؤول عن دقة الإعلانات والمنتجات المعروضة والتواصل بشأنها. يجب عدم عرض سلع أو خدمات غير قانونية أو مضللة.'],
         ['المدفوعات', 'لا يدعم هذا الإصدار من VYBE معالجة المدفوعات المباشرة أو إتمام عمليات الشراء داخل التطبيق. أي اتفاق بين المستخدمين يتم خارج VYBE وعلى مسؤوليتهم.'],
         ['الاستخدام المقبول', 'يجوز لنا إزالة المحتوى المخالف أو تقييد الحسابات التي تسيء استخدام الخدمة أو تهدد سلامة الآخرين.'],
-        ['التواصل', 'للاستفسارات: [ضع بريد التواصل هنا].']
+        ['التواصل', 'للاستفسارات: لم يتم تحديد بريد تواصل رسمي بعد.']
       ] : [
         ['Accounts', 'Provide accurate information and keep your sign-in credentials secure. You are responsible for activity under your account.'],
         ['User content', 'You retain ownership of content you post and grant VYBE a limited permission to host, display, and operate it as part of the service. Do not post content that violates law or others’ rights.'],
         ['Marketplace listings', 'You are responsible for accurate listings and communications about items or services. Illegal or misleading listings are not allowed.'],
         ['Payments', 'This VYBE release does not process direct payments or complete purchases in the app. Any agreement between users takes place outside VYBE and is their responsibility.'],
         ['Acceptable use', 'We may remove violating content or restrict accounts that misuse the service or threaten others’ safety.'],
-        ['Contact', 'For questions: [insert contact email here].']
+        ['Contact', 'For questions: No official contact email has been configured yet.']
       ])
     : (ar ? [
         ['البيانات التي نجمعها', 'قد نجمع بيانات الحساب وملفك الشخصي والمحتوى الذي تنشره والتفاعلات والرسائل وبيانات الاستخدام والجهاز اللازمة لتشغيل الخدمة وحمايتها.'],

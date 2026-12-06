@@ -41,6 +41,8 @@
   background: rgba(124, 58, 237, 0.5);
 }
 
+:where(button, a, input, select, textarea, [tabindex]:not([tabindex='-1'])):focus-visible { outline: 3px solid #8b5cf6 !important; outline-offset: 2px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

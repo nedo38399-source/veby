@@ -279,11 +279,11 @@ export const PostCard: React.FC<PostCardProps> = ({
                 )}
               </div>
               <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <span className="truncate">@{authorUsername}</span>
+                <span className="truncate" dir="ltr">@{authorUsername}</span>
                 <span aria-hidden="true">·</span>
-                <span className="whitespace-nowrap">{formatRelativeTime(post.createdAt, language)}</span>
+                <span className="whitespace-nowrap" dir="ltr">{formatRelativeTime(post.createdAt, language)}</span>
                 <span aria-hidden="true">·</span>
-                <span className="whitespace-nowrap capitalize">{post.privacy}</span>
+                <span className="whitespace-nowrap">{t(post.privacy === 'public' ? 'privacyPublic' : post.privacy === 'followers' ? 'privacyFollowers' : 'privacyPrivate')}</span>
               </div>
             </div>
           </button>
@@ -465,7 +465,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               }`}
             >
               <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
-              <span className="tabular-nums">{likesCount}</span>
+              <span className="tabular-nums" dir="ltr">{likesCount}</span>
             </button>
 
             <button
@@ -480,7 +480,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               }`}
             >
               <MessageCircle className="w-4 h-4" />
-              <span className="tabular-nums">{commentsCount}</span>
+              <span className="tabular-nums" dir="ltr">{commentsCount}</span>
             </button>
 
             <button
@@ -490,7 +490,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors min-h-[40px]"
             >
               <Share2 className="w-4 h-4" />
-              <span className="tabular-nums">{copiedShare ? 'Copied' : sharesCount}</span>
+              <span className="tabular-nums" dir="ltr">{copiedShare ? 'Copied' : sharesCount}</span>
             </button>
           </div>
 

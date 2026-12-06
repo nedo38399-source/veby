@@ -127,7 +127,7 @@ export const CommunitiesView: React.FC<CommunitiesViewProps> = ({
                 <p className="mt-3 text-xs text-slate-500 flex items-center gap-1.5 tabular-nums">
                   <Users className="w-3.5 h-3.5" />
                   <span>
-                    {c.membersCount} {t('members')}
+                    <span dir="ltr">{c.membersCount}</span> {c.membersCount === 1 ? t('memberSingular') : t('members')}
                   </span>
                 </p>
               </div>
@@ -357,7 +357,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300">{community.description}</p>
             <p className="text-xs text-slate-500 tabular-nums pt-1">
-              {count} {t('members')}
+              <span dir="ltr">{members.length}</span> {members.length === 1 ? t('memberSingular') : t('members')}
             </p>
           </div>
 
@@ -411,7 +411,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          {t('members')} ({members.length})
+          {members.length === 1 ? t('memberSingular') : t('members')} (<span dir="ltr">{members.length}</span>)
         </button>
       </div>
 

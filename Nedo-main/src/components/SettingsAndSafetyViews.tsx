@@ -262,14 +262,14 @@ export const SettingsView: React.FC<{
                 maxLength={600}
                 value={verifyReason}
                 onChange={(e) => setVerifyReason(e.target.value)}
-                placeholder="Tell moderators why your account should be verified..."
+                placeholder={t('verificationReasonPlaceholder')}
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs"
               />
               <input
                 type="url"
                 value={verifyPortfolio}
                 onChange={(e) => setVerifyPortfolio(e.target.value)}
-                placeholder="Portfolio or official website URL (optional)"
+                placeholder={t('verificationPortfolioPlaceholder')}
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs"
               />
               {verifyError && <p className="text-xs text-rose-600">{verifyError}</p>}
@@ -386,7 +386,7 @@ export const SettingsView: React.FC<{
             key={k}
             className="flex items-center justify-between py-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer"
           >
-            <span className="capitalize">{k}</span>
+            <span>{t((`notificationPref_${k}`) as any)}</span>
             <input
               type="checkbox"
               checked={notifPrefs[k]}
