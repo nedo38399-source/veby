@@ -361,7 +361,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                       <span className="text-sm font-semibold text-slate-900 dark:text-white min-w-0 break-words line-clamp-2">
                         {info.displayName}
                       </span>
-                      <span className="text-[11px] text-slate-400 shrink-0">
+                      <span className="text-[11px] text-slate-400 shrink-0" dir="ltr">
                         {formatRelativeTime(conv.lastMessageAt, language)}
                       </span>
                     </div>
