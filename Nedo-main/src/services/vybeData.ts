@@ -1614,6 +1614,15 @@ function buildParticipantSummaryEntry(user: UserPublic) {
   return { displayName, username, photoURL };
 }
 
+async function assertRecipientAllowsMessages(recipientId: string): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) throw new Error('Authentication required.');
+  const idToken = await currentUser.getIdToken();
+  const response = await fetch('/api/message-policy', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` }, body: JSON.stringify({ recipientId }) });
+  if (response.status === 403) throw new Error('هذا المستخدم لا يقبل الرسائل');
+  if (!response.ok) throw new Error('تعذر التحقق من إعدادات استقبال الرسائل. حاول مرة أخرى.');
+}
+
 export async function startOrOpenConversation(
   me: UserPublic,
   other: UserPublic
@@ -1627,6 +1636,7 @@ export async function startOrOpenConversation(
   if (await isPairBlocked(me.uid, other.uid)) {
     throw new Error('Messaging is unavailable because one of the accounts has blocked the other.');
   }
+  await assertRecipientAllowsMessages(other.uid);
   const convId = getConversationId(me.uid, other.uid);
   const path = `conversations/${convId}`;
   try {
@@ -1699,6 +1709,7 @@ export async function sendDirectMessage(params: {
   if (!otherUid || (await isPairBlocked(params.sender.uid, otherUid))) {
     throw new Error('Messaging is unavailable because one of the accounts has blocked the other.');
   }
+  await assertRecipientAllowsMessages(otherUid);
   try {
     const msgPayload: Record<string, unknown> = {
       senderId: params.sender.uid,
@@ -1744,11 +1755,14 @@ export async function markConversationRead(
   messages: DirectMessage[]
 ): Promise<void> {
   try {
+    const ownPrivate = await getDoc(doc(db, 'users', myUid, 'private', 'info')).catch(() => null);
+    const showReadReceipts = ownPrivate?.exists() ? ownPrivate.data()?.privacySettings?.showReadReceipts !== false : true;
     if (conversation.unreadBy?.includes(myUid)) {
       await updateDoc(doc(db, 'conversations', conversation.id), {
         unreadBy: conversation.unreadBy.filter((id) => id !== myUid),
       });
     }
+    if (!showReadReceipts) return;
     const unreadIncoming = messages.filter((m) => m.senderId !== myUid && !m.read);
     if (unreadIncoming.length > 0) {
       const batch = writeBatch(db);
@@ -1775,35 +1789,17 @@ export async function createNotification(params: {
   message: string;
 }): Promise<void> {
   if (params.recipientId === params.actor.uid) return;
-  const notifId = makeId('notif');
-  const path = `notifications/${notifId}`;
-  try {
-    const payload: Record<string, unknown> = {
-      recipientId: params.recipientId,
-      actorId: params.actor.uid,
-      actorName: params.actor.displayName,
-      type: params.type,
-      message: params.message.slice(0, 240),
-      read: false,
-      createdAt: serverTimestamp(),
-    };
-    if (params.actor.photoURL && params.actor.photoURL.length <= 200000) {
-      payload.actorPhoto = params.actor.photoURL;
-    }
-    if (params.targetId) payload.targetId = params.targetId;
-    await setDoc(doc(db, 'notifications', notifId), payload);
-    // The Vercel serverless endpoint verifies the Firebase ID token and notification ownership
-    // before sending FCM. Failure is non-fatal: the in-app notification is already saved.
-    const currentUser = auth.currentUser;
-    if (currentUser) {
-      void currentUser.getIdToken().then((idToken) => fetch('/api/send-push', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-        body: JSON.stringify({ notificationId: notifId }),
-      })).catch((pushError) => console.warn('VYBE push request was not delivered:', pushError));
-    }
-  } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, path);
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.uid !== params.actor.uid) throw new Error('Authentication required.');
+  const idToken = await currentUser.getIdToken();
+  const response = await fetch('/api/notify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+    body: JSON.stringify({ recipientId: params.recipientId, type: params.type, targetId: params.targetId }),
+  });
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw new Error(typeof result.error === 'string' ? result.error : 'Notification could not be created.');
   }
 }
 
