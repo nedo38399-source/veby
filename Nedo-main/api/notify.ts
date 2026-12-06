@@ -31,6 +31,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const recipient = recipientSnap.data()!;
     if (actor.isSuspended === true) return res.status(403).json({ error: 'Account unavailable' });
     if (type === 'verification' || type === 'appeal') {
+      if (decoded.email_verified !== true) return res.status(403).json({ error: 'Verified admin account required' });
       const adminSnap = await db.collection('admins').doc(decoded.uid).get();
       const authority = await db.collection('system').doc('authority').get();
       if (!adminSnap.exists && authority.data()?.superAdminUid !== decoded.uid) return res.status(403).json({ error: 'Not allowed' });
