@@ -29,6 +29,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!actorSnap.exists || !recipientSnap.exists) return res.status(404).json({ error: 'User not found' });
     const actor = actorSnap.data()!;
     const recipient = recipientSnap.data()!;
+    const [blockedForward, blockedReverse] = await Promise.all([db.collection('blocks').doc(decoded.uid + '_' + recipientId).get(), db.collection('blocks').doc(recipientId + '_' + decoded.uid).get()]);
+    if (blockedForward.exists || blockedReverse.exists) return res.status(403).json({ error: 'Notification is not allowed' });
     if (actor.isSuspended === true) return res.status(403).json({ error: 'Account unavailable' });
     if (type === 'verification' || type === 'appeal') {
       if (decoded.email_verified !== true) return res.status(403).json({ error: 'Verified admin account required' });
@@ -64,7 +66,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (type === 'community') {
       const community = targetId ? await db.collection('communities').doc(targetId).get() : null;
-      if (!community?.exists || (community.data()?.creatorId !== recipientId && !(await db.collection('communities').doc(targetId).collection('members').doc(recipientId).get()).exists)) return res.status(403).json({ error: 'Community target is not valid' });
+      if (!community?.exists || (community.data()?.creatorId !== recipientId && !(await db.collection('communities').doc(targetId).collection('members').doc(recipientId).get()).exists) || (community.data()?.creatorId !== decoded.uid && !(await db.collection('communities').doc(targetId).collection('members').doc(decoded.uid).get()).exists)) return res.status(403).json({ error: 'Community target is not valid' });
     }
     if (type === 'verification') {
       const request = targetId ? await db.collection('verification_requests').doc(targetId).get() : null;
