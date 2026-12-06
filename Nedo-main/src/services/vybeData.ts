@@ -1380,7 +1380,8 @@ export async function fetchCommunityMembers(communityId: string): Promise<Commun
     const snap = await getDocs(query(collection(db, 'communities', communityId, 'members'), limit(50)));
     return snap.docs.map((d) => d.data() as CommunityMember);
   } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, path);
+    console.warn('Community members could not be loaded:', err);
+    return [];
   }
 }
 
@@ -2669,15 +2670,6 @@ export async function seedInitialContentIfEmpty(user: UserPublic): Promise<void>
       content:
         'Late afternoon synth session — sketching ambient textures and warm analog basslines for the upcoming creative pack. #music #synth #creators',
       mediaUrls: ['/src/assets/images/vybe_post_music_studio_1795801853575.jpg'],
-      privacy: 'public',
-    });
-
-    await createPost({
-      author: user,
-      type: 'video',
-      content:
-        '60-second studio reel: collaborative sprint with creators across design, audio, and code on VYBE. #vybe #shortform #creative',
-      mediaUrls: ['https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'],
       privacy: 'public',
     });
 
