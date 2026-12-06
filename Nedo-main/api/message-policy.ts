@@ -12,7 +12,7 @@ function adminApp() {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') { res.setHeader('Allow','POST'); return res.status(405).json({ error:'Method not allowed' }); }
   try {
-    const token=(req.headers.authorization||'').match(/^Bearer\\s+(.+)$/i)?.[1];
+    const token=(req.headers.authorization||'').match(/^Bearer\s+(.+)$/i)?.[1];
     if(!token) return res.status(401).json({error:'Authentication required'});
     const app=adminApp(), decoded=await getAuth(app).verifyIdToken(token);
     const db=process.env.FIREBASE_DATABASE_ID?getFirestore(app,process.env.FIREBASE_DATABASE_ID):getFirestore(app);
