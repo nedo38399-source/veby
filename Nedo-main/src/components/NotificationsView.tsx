@@ -96,7 +96,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                 : 'border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
-            {cat === 'all' ? t('allNotifications') : cat}
+            {t(cat === 'all' ? 'allNotifications' : cat === 'follow' ? 'filterFollow' : cat === 'like' ? 'filterLike' : cat === 'comment' ? 'filterComment' : cat === 'message' ? 'filterMessage' : cat === 'verification' ? 'filterVerification' : 'filterAppeal')}
           </button>
         ))}
       </div>
