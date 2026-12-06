@@ -167,7 +167,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-slate-500">{item.category}</span>
-                    <span className="font-mono text-sm font-bold text-violet-600 dark:text-cyan-400 tabular-nums">
+                    <span className="font-mono text-sm font-bold text-violet-600 dark:text-cyan-400 tabular-nums" dir="ltr">
                       ${item.price}
                     </span>
                   </div>
@@ -398,7 +398,7 @@ export const ProductDetailsView: React.FC<{
               <span className="text-xs font-semibold text-violet-600 dark:text-cyan-400">
                 {product.category}
               </span>
-              <span className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+              <span className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums" dir="ltr">
                 ${product.price}
               </span>
             </div>
