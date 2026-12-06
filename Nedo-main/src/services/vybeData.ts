@@ -302,7 +302,7 @@ export async function updateUserPublicProfile(
           const oldRef = previousHandle ? doc(db, 'usernames', previousHandle) : null;
           const oldSnap = oldRef ? await tx.get(oldRef) : null;
           if (nextSnap.exists() && nextSnap.data().uid !== uid) throw new Error('usernameTaken');
-          tx.set(nextRef, { uid, createdAt: serverTimestamp() });
+          if (!nextSnap.exists()) tx.set(nextRef, { uid, createdAt: serverTimestamp() });
           if (oldRef && oldSnap?.exists() && oldSnap.data().uid === uid) tx.delete(oldRef);
         }
         tx.update(userRef, cleanPayload);
