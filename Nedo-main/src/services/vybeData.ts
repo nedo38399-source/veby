@@ -1636,7 +1636,7 @@ async function assertRecipientAllowsMessages(recipientId: string): Promise<void>
   if (!currentUser) throw new Error('Authentication required.');
   const idToken = await currentUser.getIdToken();
   const response = await fetch('/api/message-policy', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` }, body: JSON.stringify({ recipientId }) });
-  if (response.status === 403) throw new Error('هذا المستخدم لا يقبل الرسائل');
+  if (response.status === 403) throw new Error(localStorage.getItem('vybe_lang') === 'ar' ? 'هذا المستخدم لا يقبل الرسائل' : 'This user does not accept messages');
   if (!response.ok) throw new Error('تعذر التحقق من إعدادات استقبال الرسائل. حاول مرة أخرى.');
 }
 
