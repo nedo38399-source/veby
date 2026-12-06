@@ -217,7 +217,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 type="url"
                 value={videoUrl}
                 onChange={(e) => setVideoUrl(e.target.value)}
-                placeholder="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+                placeholder={t('videoUrlPlaceholder')}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </div>
@@ -226,7 +226,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Privacy
+                {t('privacyLabel')}
               </label>
               <select
                 value={privacy}
@@ -249,7 +249,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   onChange={(e) => setCommunityId(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white min-h-[40px]"
                 >
-                  <option value="">None</option>
+                  <option value="">{t('noneOption')}</option>
                   {communities.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
