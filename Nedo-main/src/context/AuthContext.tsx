@@ -18,6 +18,7 @@ import {
   onSnapshot,
   serverTimestamp,
   setDoc,
+  runTransaction,
 } from 'firebase/firestore';
 import {
   appleProvider,
@@ -160,8 +161,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           newPublic.photoURL = user.photoURL;
         }
         try {
-          await setDoc(publicRef, newPublic);
+          const usernameRef = doc(db, 'usernames', username.toLowerCase());
+          await runTransaction(db, async (tx) => {
+            const [existingProfile, reservation] = await Promise.all([tx.get(publicRef), tx.get(usernameRef)]);
+            if (existingProfile.exists()) return;
+            if (reservation.exists() && reservation.data().uid !== user.uid) throw new Error('usernameTaken');
+            tx.set(usernameRef, { uid: user.uid, createdAt: serverTimestamp() });
+            tx.set(publicRef, newPublic);
+          });
         } catch (err) {
+          if (err instanceof Error && err.message === 'usernameTaken') throw err;
           handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`);
         }
         const created = await getDoc(publicRef);
@@ -189,6 +198,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } else {
           publicData = { uid: user.uid, ...existingData } as UserPublic;
         }
+      }
+
+      const normalizedHandle = String(publicData.username || '').toLowerCase();
+      if (normalizedHandle.length >= 3) {
+        try {
+          const reservationRef = doc(db, 'usernames', normalizedHandle);
+          await runTransaction(db, async (tx) => {
+            const reservation = await tx.get(reservationRef);
+            if (!reservation.exists()) tx.set(reservationRef, { uid: user.uid, createdAt: serverTimestamp() });
+            else if (reservation.data().uid !== user.uid) console.warn('Existing VYBE handle is already reserved by another account.');
+          });
+        } catch (reservationError) { console.warn('Could not backfill username reservation:', reservationError); }
       }
 
       let privateSnap;
@@ -490,8 +511,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       username: params.username.trim(),
       country: params.country.trim(),
     };
-    pendingSignupExtraRef.current[emailKey] = signupExtra;
+    const requestedHandle = signupExtra.username.toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 30);
     try {
+      if (requestedHandle.length < 3) throw new Error('Username must be at least 3 characters.');
+      const handleReservation = await getDoc(doc(db, 'usernames', requestedHandle));
+      if (handleReservation.exists()) throw new Error('usernameTaken');
+      pendingSignupExtraRef.current[emailKey] = signupExtra;
       const cred = await createUserWithEmailAndPassword(
         auth,
         trimmedEmail,

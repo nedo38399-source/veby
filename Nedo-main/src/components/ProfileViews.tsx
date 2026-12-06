@@ -760,7 +760,7 @@ export const EditProfileView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
       await syncAuthDisplayName(cleanName);
       onBack();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('errorGeneric'));
+      setError(err instanceof Error && err.message === 'usernameTaken' ? t('usernameTaken') : t('errorGeneric'));
     } finally {
       setBusy(false);
     }

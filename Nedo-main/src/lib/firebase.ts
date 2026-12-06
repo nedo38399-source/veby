@@ -44,6 +44,19 @@ export interface FirestoreErrorInfo {
   };
 }
 
+export function toUserMessage(error: unknown): string {
+  const code = String((error as { code?: string })?.code || '');
+  const arabic = typeof localStorage !== 'undefined' && localStorage.getItem('vybe_lang') === 'ar';
+  const messages: Record<string, [string, string]> = {
+    'permission-denied': ['You do not have permission to do that.', 'ليس لديك إذن لتنفيذ هذا الإجراء.'],
+    'failed-precondition': ['This action is temporarily unavailable. Please try again.', 'هذا الإجراء غير متاح مؤقتًا. حاول مرة أخرى.'],
+    unavailable: ['The service is temporarily unavailable. Check your connection.', 'الخدمة غير متاحة مؤقتًا. تحقق من اتصالك.'],
+    'not-found': ['The requested item could not be found.', 'لم يتم العثور على العنصر المطلوب.'],
+    unauthenticated: ['Please sign in and try again.', 'سجّل الدخول ثم حاول مرة أخرى.'],
+  };
+  return messages[code]?.[arabic ? 1 : 0] || (arabic ? 'حدث خطأ. حاول مرة أخرى.' : 'Something went wrong. Please try again.');
+}
+
 export function handleFirestoreError(
   error: unknown,
   operationType: OperationType,
@@ -67,7 +80,7 @@ export function handleFirestoreError(
     path,
   };
   console.error('Firestore Error:', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  throw new Error(toUserMessage(error));
 }
 
 export async function testFirestoreConnection(): Promise<boolean> {

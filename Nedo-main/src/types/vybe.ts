@@ -28,6 +28,7 @@ export type ScreenRoute =
   | 'blocked_users'
   | 'post_details'
   | 'admin_dashboard'
+  | 'creator_studio'
   | 'terms'
   | 'privacy'
   | 'not_found';

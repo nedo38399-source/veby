@@ -291,8 +291,25 @@ export async function updateUserPublicProfile(
   }
 
   try {
-    await updateDoc(doc(db, 'users', uid), cleanPayload);
+    if (typeof cleanPayload.username === 'string') {
+      const userRef = doc(db, 'users', uid), nextHandle = cleanPayload.username as string;
+      const nextRef = doc(db, 'usernames', nextHandle);
+      await runTransaction(db, async (tx) => {
+        const [userSnap, nextSnap] = await Promise.all([tx.get(userRef), tx.get(nextRef)]);
+        if (!userSnap.exists()) throw new Error('Profile not found.');
+        const previousHandle = String(userSnap.data().username || '').toLowerCase();
+        if (previousHandle !== nextHandle) {
+          const oldRef = previousHandle ? doc(db, 'usernames', previousHandle) : null;
+          const oldSnap = oldRef ? await tx.get(oldRef) : null;
+          if (nextSnap.exists() && nextSnap.data().uid !== uid) throw new Error('usernameTaken');
+          if (!nextSnap.exists()) tx.set(nextRef, { uid, createdAt: serverTimestamp() });
+          if (oldRef && oldSnap?.exists() && oldSnap.data().uid === uid) tx.delete(oldRef);
+        }
+        tx.update(userRef, cleanPayload);
+      });
+    } else await updateDoc(doc(db, 'users', uid), cleanPayload);
   } catch (err) {
+    if (err instanceof Error && err.message === 'usernameTaken') throw err;
     handleFirestoreError(err, OperationType.UPDATE, path);
   }
 }
@@ -1374,13 +1391,24 @@ export async function createCommunity(params: {
   }
 }
 
+export async function getCommunityById(communityId: string): Promise<Community | null> {
+  try {
+    const snap = await getDoc(doc(db, 'communities', communityId));
+    return snap.exists() ? ({ id: snap.id, ...snap.data() } as Community) : null;
+  } catch (err) {
+    console.warn('Community deep link could not be resolved:', err);
+    return null;
+  }
+}
+
 export async function fetchCommunityMembers(communityId: string): Promise<CommunityMember[]> {
   const path = `communities/${communityId}/members`;
   try {
-    const snap = await getDocs(query(collection(db, 'communities', communityId, 'members'), limit(50)));
+    const snap = await getDocs(collection(db, 'communities', communityId, 'members'));
     return snap.docs.map((d) => d.data() as CommunityMember);
   } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, path);
+    console.warn('Community members could not be loaded:', err);
+    return [];
   }
 }
 
@@ -1603,6 +1631,15 @@ function buildParticipantSummaryEntry(user: UserPublic) {
   return { displayName, username, photoURL };
 }
 
+async function assertRecipientAllowsMessages(recipientId: string): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) throw new Error('Authentication required.');
+  const idToken = await currentUser.getIdToken();
+  const response = await fetch('/api/message-policy', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` }, body: JSON.stringify({ recipientId }) });
+  if (response.status === 403) throw new Error(localStorage.getItem('vybe_lang') === 'ar' ? 'هذا المستخدم لا يقبل الرسائل' : 'This user does not accept messages');
+  if (!response.ok) throw new Error('تعذر التحقق من إعدادات استقبال الرسائل. حاول مرة أخرى.');
+}
+
 export async function startOrOpenConversation(
   me: UserPublic,
   other: UserPublic
@@ -1616,6 +1653,7 @@ export async function startOrOpenConversation(
   if (await isPairBlocked(me.uid, other.uid)) {
     throw new Error('Messaging is unavailable because one of the accounts has blocked the other.');
   }
+  await assertRecipientAllowsMessages(other.uid);
   const convId = getConversationId(me.uid, other.uid);
   const path = `conversations/${convId}`;
   try {
@@ -1688,6 +1726,7 @@ export async function sendDirectMessage(params: {
   if (!otherUid || (await isPairBlocked(params.sender.uid, otherUid))) {
     throw new Error('Messaging is unavailable because one of the accounts has blocked the other.');
   }
+  await assertRecipientAllowsMessages(otherUid);
   try {
     const msgPayload: Record<string, unknown> = {
       senderId: params.sender.uid,
@@ -1733,6 +1772,9 @@ export async function markConversationRead(
   messages: DirectMessage[]
 ): Promise<void> {
   try {
+    const ownPrivate = await getDoc(doc(db, 'users', myUid, 'private', 'info')).catch(() => null);
+    const showReadReceipts = ownPrivate?.exists() ? ownPrivate.data()?.privacySettings?.showReadReceipts !== false : true;
+    if (!showReadReceipts) return;
     if (conversation.unreadBy?.includes(myUid)) {
       await updateDoc(doc(db, 'conversations', conversation.id), {
         unreadBy: conversation.unreadBy.filter((id) => id !== myUid),
@@ -1758,41 +1800,23 @@ export async function markConversationRead(
 // ---------------------------------------------------------------------------
 export async function createNotification(params: {
   recipientId: string;
-  actor: UserPublic;
+  actor: Pick<UserPublic, 'uid' | 'displayName' | 'photoURL'>;
   type: NotificationType;
   targetId?: string;
   message: string;
 }): Promise<void> {
   if (params.recipientId === params.actor.uid) return;
-  const notifId = makeId('notif');
-  const path = `notifications/${notifId}`;
-  try {
-    const payload: Record<string, unknown> = {
-      recipientId: params.recipientId,
-      actorId: params.actor.uid,
-      actorName: params.actor.displayName,
-      type: params.type,
-      message: params.message.slice(0, 240),
-      read: false,
-      createdAt: serverTimestamp(),
-    };
-    if (params.actor.photoURL && params.actor.photoURL.length <= 200000) {
-      payload.actorPhoto = params.actor.photoURL;
-    }
-    if (params.targetId) payload.targetId = params.targetId;
-    await setDoc(doc(db, 'notifications', notifId), payload);
-    // The Vercel serverless endpoint verifies the Firebase ID token and notification ownership
-    // before sending FCM. Failure is non-fatal: the in-app notification is already saved.
-    const currentUser = auth.currentUser;
-    if (currentUser) {
-      void currentUser.getIdToken().then((idToken) => fetch('/api/send-push', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-        body: JSON.stringify({ notificationId: notifId }),
-      })).catch((pushError) => console.warn('VYBE push request was not delivered:', pushError));
-    }
-  } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, path);
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.uid !== params.actor.uid) throw new Error('Authentication required.');
+  const idToken = await currentUser.getIdToken();
+  const response = await fetch('/api/notify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+    body: JSON.stringify({ recipientId: params.recipientId, type: params.type, targetId: params.targetId }),
+  });
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw new Error(typeof result.error === 'string' ? result.error : 'Notification could not be created.');
   }
 }
 
@@ -2446,19 +2470,7 @@ export async function adminReviewVerificationRequest(params: {
       targetId: params.request.id,
       summary: `${params.decision} verification request for @${params.request.username}`,
     });
-    await setDoc(doc(db, 'notifications', makeId('notif')), {
-      recipientId: params.request.userId,
-      actorId: params.actor.uid,
-      actorName: params.actor.displayName.slice(0, 60),
-      type: 'verification',
-      targetId: params.request.id,
-      message:
-        params.decision === 'approved'
-          ? 'Your VYBE verification badge request was approved!'
-          : `Your verification request was declined${params.reviewerNote ? `: ${params.reviewerNote}` : '.'}`,
-      read: false,
-      createdAt: serverTimestamp(),
-    }).catch(() => {});
+    await createNotification({ recipientId: params.request.userId, actor: params.actor, type: 'verification', targetId: params.request.id, message: '' }).catch(() => {});
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, path);
   }
@@ -2511,19 +2523,7 @@ export async function adminReviewAppeal(params: {
       targetId: params.appeal.id,
       summary: `${params.decision} ${params.appeal.targetType} appeal for ${params.appeal.userId}`,
     });
-    await setDoc(doc(db, 'notifications', makeId('notif')), {
-      recipientId: params.appeal.userId,
-      actorId: params.actor.uid,
-      actorName: params.actor.displayName.slice(0, 60),
-      type: 'appeal',
-      targetId: params.appeal.id,
-      message:
-        params.decision === 'approved'
-          ? 'Your moderation appeal was approved and access has been restored.'
-          : `Your appeal was reviewed and upheld${params.reviewerNote ? `: ${params.reviewerNote}` : '.'}`,
-      read: false,
-      createdAt: serverTimestamp(),
-    }).catch(() => {});
+    await createNotification({ recipientId: params.appeal.userId, actor: params.actor, type: 'appeal', targetId: params.appeal.id, message: '' }).catch(() => {});
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, path);
   }
@@ -2669,15 +2669,6 @@ export async function seedInitialContentIfEmpty(user: UserPublic): Promise<void>
       content:
         'Late afternoon synth session — sketching ambient textures and warm analog basslines for the upcoming creative pack. #music #synth #creators',
       mediaUrls: ['/src/assets/images/vybe_post_music_studio_1795801853575.jpg'],
-      privacy: 'public',
-    });
-
-    await createPost({
-      author: user,
-      type: 'video',
-      content:
-        '60-second studio reel: collaborative sprint with creators across design, audio, and code on VYBE. #vybe #shortform #creative',
-      mediaUrls: ['https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'],
       privacy: 'public',
     });
 

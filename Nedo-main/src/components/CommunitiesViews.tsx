@@ -291,8 +291,11 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
     try {
       const list = await fetchCommunityMembers(community.id);
       setMembers(list);
+      setCount(list.length);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : t('errorGeneric'));
+      console.warn('Community members unavailable:', err);
+      setMembers([]);
+      setActionError('');
     }
   };
 
@@ -317,7 +320,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
       setCount((c) => Math.max(0, c + (nowMember ? 1 : -1)));
       await loadMembers();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : t('errorGeneric'));
+      setActionError(t('communityActionFailed'));
     } finally {
       setBusyJoin(false);
     }
@@ -357,7 +360,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300">{community.description}</p>
             <p className="text-xs text-slate-500 tabular-nums pt-1">
-              <span dir="ltr">{members.length}</span> {members.length === 1 ? t('memberSingular') : t('members')}
+              <span dir="ltr">{count}</span> {count === 1 ? t('memberSingular') : t('members')}
             </p>
           </div>
 
@@ -411,7 +414,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          {members.length === 1 ? t('memberSingular') : t('members')} (<span dir="ltr">{members.length}</span>)
+          {count === 1 ? t('memberSingular') : t('members')} (<span dir="ltr">{count}</span>)
         </button>
       </div>
 
@@ -443,7 +446,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
         )
       ) : (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1426] divide-y divide-slate-100 dark:divide-slate-800">
-          {members.map((m) => {
+          {members.length === 0 ? <p className="p-6 text-center text-sm text-slate-500">{t('noCommunityMembers')}</p> : members.map((m) => {
             const liveMember = usersMap?.[m.userId];
             const memberName = liveMember?.displayName || m.displayName || m.userId;
             const memberPhoto = liveMember ? liveMember.photoURL : m.photoURL;
@@ -476,7 +479,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
                       await setCommunityMemberRole(community.id, m.userId, nextRole);
                       await loadMembers();
                     } catch (err) {
-                      setActionError(err instanceof Error ? err.message : t('errorGeneric'));
+                      setActionError(t('communityActionFailed'));
                     } finally {
                       setBusyRoleUid(null);
                     }

@@ -256,7 +256,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   >
                     {categories.filter((c) => c !== 'All').map((c) => (
                       <option key={c} value={c}>
-                        {c}
+                        {categoryLabel[c] || c}
                       </option>
                     ))}
                   </select>
@@ -267,7 +267,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   </label>
                   <input
                     type="text"
-                    value={location}
+                    value={location === 'Global' || location === 'عالمي' ? t('countryGlobal') : location}
                     onChange={(e) => setLocation(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
                   />
@@ -292,6 +292,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   {t('addImages')}
                 </label>
                 <input
+                  id="marketplace-images"
                   type="file"
                   accept="image/*"
                   multiple
@@ -309,8 +310,10 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       setFormError(err instanceof Error ? err.message : t('errorGeneric'));
                     }
                   }}
-                  className="text-xs text-slate-600 dark:text-slate-300"
+                  className="sr-only"
+                  aria-label={t('addImages')}
                 />
+                <label htmlFor="marketplace-images" className="inline-flex cursor-pointer items-center rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs text-slate-700 dark:text-slate-300">{imageUrls.length ? `${imageUrls.length} ${t('filesSelected')}` : t('chooseFiles')}</label>
               </div>
               {formError && <p className="text-xs text-rose-600">{formError}</p>}
               <button

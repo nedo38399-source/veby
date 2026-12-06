@@ -71,6 +71,20 @@ service cloud.firestore {
       return isSuperAdmin() || (isAdminRecordExists() && hasAdminPerm(perm));
     }
 
+    function allowsMessageFrom(recipientId, senderId) {
+      let privatePath = /databases/$(database)/documents/users/$(recipientId)/private/info;
+      let privacy = exists(privatePath) && 'privacySettings' in get(privatePath).data
+        ? get(privatePath).data.privacySettings : {};
+      let mode = 'allowMessagesFrom' in privacy ? privacy.allowMessagesFrom : 'everyone';
+      return mode == 'everyone' || (mode == 'followers' && exists(/databases/$(database)/documents/follows/$(senderId + '_' + recipientId)));
+    }
+
+    function allowsReadReceipt(userId) {
+      let privatePath = /databases/$(database)/documents/users/$(userId)/private/info;
+      let privacy = exists(privatePath) && 'privacySettings' in get(privatePath).data ? get(privatePath).data.privacySettings : {};
+      return !('showReadReceipts' in privacy) || privacy.showReadReceipts == true;
+    }
+
     function isNotSuspended() {
       return isSignedIn() && (
         !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
@@ -604,6 +618,23 @@ service cloud.firestore {
       );
     }
 
+    match /usernames/{handle} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn() && isNotSuspended() &&
+        handle.matches('^[a-zA-Z0-9_.]{3,30}$') &&
+        incoming().keys().hasOnly(['uid', 'createdAt']) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        !exists(/databases/$(database)/documents/usernames/$(handle)) &&
+        existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == handle;
+      allow update: if false;
+      allow delete: if isSignedIn() && existing().uid == request.auth.uid &&
+        (!existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+          getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username != handle);
+    }
+
     match /users/{userId} {
       allow get: if isValidId(userId) && isSignedIn();
       allow list: if isSignedIn() && (
@@ -622,12 +653,15 @@ service cloud.firestore {
         incoming().followingCount == 0 &&
         incoming().postsCount == 0 &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/usernames/$(incoming().username)) &&
+        getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.uid == request.auth.uid;
       allow update: if isValidId(userId) && isValidUserPublic(incoming()) &&
         incoming().uid == existing().uid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           (isOwner(userId) && isNotSuspended() &&
+            (incoming().username == existing().username || (existsAfter(/databases/$(database)/documents/usernames/$(incoming().username)) && getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.uid == userId)) &&
             incoming().isVerified == existing().isVerified &&
             incoming().isSuspended == existing().isSuspended &&
             incoming().diff(existing()).affectedKeys().hasOnly([
@@ -926,7 +960,12 @@ service cloud.firestore {
 
       match /members/{userId} {
         allow get: if isValidId(communityId) && isValidId(userId) && isSignedIn();
-        allow list: if isSignedIn() && resource.data.userId is string;
+        allow list: if isSignedIn() && resource.data.userId is string &&
+          exists(/databases/$(database)/documents/communities/$(communityId)) && (
+            get(/databases/$(database)/documents/communities/$(communityId)).data.isPrivate == false ||
+            get(/databases/$(database)/documents/communities/$(communityId)).data.creatorId == request.auth.uid ||
+            exists(/databases/$(database)/documents/communities/$(communityId)/members/$(request.auth.uid))
+          );
         allow create: if isValidId(communityId) && isValidId(userId) && isOwner(userId) &&
           isNotSuspended() &&
           exists(/databases/$(database)/documents/communities/$(communityId)) &&
@@ -1018,6 +1057,7 @@ service cloud.firestore {
           !isConversationBlocked(get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds) &&
           isValidMessage(incoming()) &&
           incoming().senderId == request.auth.uid &&
+          allowsMessageFrom(get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds[0] == request.auth.uid ? get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds[1] : get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds[0], request.auth.uid) &&
           incoming().read == false &&
           (('text' in incoming() && incoming().text.size() > 0) ||
            ('imageUrl' in incoming() && incoming().imageUrl.size() > 0)) &&
@@ -1029,6 +1069,7 @@ service cloud.firestore {
           isValidMessage(incoming()) &&
           incoming().senderId == existing().senderId &&
           incoming().senderId != request.auth.uid &&
+          allowsReadReceipt(request.auth.uid) &&
           incoming().read == true &&
           incoming().createdAt == existing().createdAt &&
           incoming().diff(existing()).affectedKeys().hasOnly(['read']);
@@ -1065,30 +1106,7 @@ service cloud.firestore {
       allow list: if isSignedIn() && (
         resource.data.recipientId == request.auth.uid || isSuperAdmin()
       );
-      allow create: if isValidId(notificationId) && (isNotSuspended() || isAdmin()) &&
-        isValidNotification(incoming()) &&
-        incoming().actorId == request.auth.uid &&
-        incoming().recipientId != request.auth.uid &&
-        incoming().read == false &&
-        incoming().createdAt == request.time &&
-        exists(/databases/$(database)/documents/users/$(incoming().recipientId)) &&
-        !isBlockedEitherWay(request.auth.uid, incoming().recipientId) && (
-          (incoming().type in ['verification', 'appeal', 'system'] && isAdmin()) ||
-          (incoming().type == 'follow' &&
-            existsAfter(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + incoming().recipientId))) ||
-          (incoming().type == 'message' &&
-            'targetId' in incoming() && isValidPairId(incoming().targetId) &&
-            exists(/databases/$(database)/documents/conversations/$(incoming().targetId)) &&
-            request.auth.uid in get(/databases/$(database)/documents/conversations/$(incoming().targetId)).data.participantIds &&
-            incoming().recipientId in get(/databases/$(database)/documents/conversations/$(incoming().targetId)).data.participantIds) ||
-          (incoming().type in ['like', 'comment', 'mention'] &&
-            'targetId' in incoming() && isValidId(incoming().targetId) &&
-            exists(/databases/$(database)/documents/posts/$(incoming().targetId)) &&
-            canReadPostData(get(/databases/$(database)/documents/posts/$(incoming().targetId)).data)) ||
-          (incoming().type == 'community' &&
-            'targetId' in incoming() && isValidId(incoming().targetId) &&
-            exists(/databases/$(database)/documents/communities/$(incoming().targetId)))
-        );
+      allow create: if false;
       allow update: if isValidId(notificationId) && isSignedIn() &&
         resource.data.recipientId == request.auth.uid &&
         isValidNotification(incoming()) &&
