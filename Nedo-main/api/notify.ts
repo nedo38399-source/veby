@@ -51,7 +51,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!targetId) return res.status(400).json({ error: 'Post target required' });
       const post = await db.collection('posts').doc(targetId).get();
       if (!post.exists || (type !== 'mention' && post.data()?.authorId !== recipientId)) return res.status(403).json({ error: 'Notification target is not valid' });
-      if (type === 'mention' && !Array.isArray(post.data()?.mentions)) return res.status(403).json({ error: 'Mention target is not valid' });
+      if (type === 'mention' && (!Array.isArray(post.data()?.mentions) || !post.data()!.mentions.includes(String(recipient.username || '').toLowerCase()))) return res.status(403).json({ error: 'Mention target is not valid' });
     }
     if (type === 'message') {
       const conv = targetId ? await db.collection('conversations').doc(targetId).get() : null;
