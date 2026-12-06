@@ -46,6 +46,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (type === 'community') message = 'لديك تحديث جديد في مجتمعك';
     if (type === 'verification') message = 'تم تحديث طلب التوثيق الخاص بك';
     if (type === 'appeal') message = 'تم تحديث طلب الاستئناف الخاص بك';
+    if (type === 'follow' && !(await db.collection('follows').doc(decoded.uid + '_' + recipientId).get()).exists) return res.status(403).json({ error: 'Follow relationship not found' });
+    if (['like','comment','mention'].includes(type)) {
+      if (!targetId) return res.status(400).json({ error: 'Post target required' });
+      const post = await db.collection('posts').doc(targetId).get();
+      if (!post.exists || (type !== 'mention' && post.data()?.authorId !== recipientId)) return res.status(403).json({ error: 'Notification target is not valid' });
+      if (type === 'mention' && !Array.isArray(post.data()?.mentions)) return res.status(403).json({ error: 'Mention target is not valid' });
+    }
+    if (type === 'message') {
+      const conv = targetId ? await db.collection('conversations').doc(targetId).get() : null;
+      const ids = conv?.data()?.participantIds;
+      if (!conv?.exists || !Array.isArray(ids) || !ids.includes(decoded.uid) || !ids.includes(recipientId)) return res.status(403).json({ error: 'Conversation target is not valid' });
+    }
+    if (type === 'community') {
+      const community = targetId ? await db.collection('communities').doc(targetId).get() : null;
+      if (!community?.exists || (community.data()?.creatorId !== recipientId && !(await db.collection('communities').doc(targetId).collection('members').doc(recipientId).get()).exists)) return res.status(403).json({ error: 'Community target is not valid' });
+    }
+    if (type === 'verification') {
+      const request = targetId ? await db.collection('verification_requests').doc(targetId).get() : null;
+      if (!request?.exists || request.data()?.userId !== recipientId) return res.status(403).json({ error: 'Verification target is not valid' });
+    }
+    if (type === 'appeal') {
+      const appeal = targetId ? await db.collection('appeals').doc(targetId).get() : null;
+      if (!appeal?.exists || appeal.data()?.userId !== recipientId) return res.status(403).json({ error: 'Appeal target is not valid' });
+    }
     const ref = db.collection('notifications').doc();
     const data: Record<string, unknown> = { recipientId, actorId: decoded.uid, actorName, type, message, read: false, createdAt: FieldValue.serverTimestamp() };
     if (actor.photoURL) data.actorPhoto = String(actor.photoURL).slice(0,200000);
