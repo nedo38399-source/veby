@@ -291,8 +291,23 @@ export async function updateUserPublicProfile(
   }
 
   try {
-    await updateDoc(doc(db, 'users', uid), cleanPayload);
+    if (typeof cleanPayload.username === 'string') {
+      const userRef = doc(db, 'users', uid), nextHandle = cleanPayload.username as string;
+      const nextRef = doc(db, 'usernames', nextHandle);
+      await runTransaction(db, async (tx) => {
+        const [userSnap, nextSnap] = await Promise.all([tx.get(userRef), tx.get(nextRef)]);
+        if (!userSnap.exists()) throw new Error('Profile not found.');
+        const previousHandle = String(userSnap.data().username || '').toLowerCase();
+        if (previousHandle !== nextHandle) {
+          if (nextSnap.exists() && nextSnap.data().uid !== uid) throw new Error('usernameTaken');
+          tx.set(nextRef, { uid, createdAt: serverTimestamp() });
+          if (previousHandle) { const oldRef = doc(db, 'usernames', previousHandle); const oldSnap = await tx.get(oldRef); if (oldSnap.exists() && oldSnap.data().uid === uid) tx.delete(oldRef); }
+        }
+        tx.update(userRef, cleanPayload);
+      });
+    } else await updateDoc(doc(db, 'users', uid), cleanPayload);
   } catch (err) {
+    if (err instanceof Error && err.message === 'usernameTaken') throw err;
     handleFirestoreError(err, OperationType.UPDATE, path);
   }
 }
