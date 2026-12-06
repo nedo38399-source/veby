@@ -299,9 +299,11 @@ export async function updateUserPublicProfile(
         if (!userSnap.exists()) throw new Error('Profile not found.');
         const previousHandle = String(userSnap.data().username || '').toLowerCase();
         if (previousHandle !== nextHandle) {
+          const oldRef = previousHandle ? doc(db, 'usernames', previousHandle) : null;
+          const oldSnap = oldRef ? await tx.get(oldRef) : null;
           if (nextSnap.exists() && nextSnap.data().uid !== uid) throw new Error('usernameTaken');
           tx.set(nextRef, { uid, createdAt: serverTimestamp() });
-          if (previousHandle) { const oldRef = doc(db, 'usernames', previousHandle); const oldSnap = await tx.get(oldRef); if (oldSnap.exists() && oldSnap.data().uid === uid) tx.delete(oldRef); }
+          if (oldRef && oldSnap?.exists() && oldSnap.data().uid === uid) tx.delete(oldRef);
         }
         tx.update(userRef, cleanPayload);
       });
