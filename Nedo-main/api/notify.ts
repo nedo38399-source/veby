@@ -53,12 +53,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!targetId) return res.status(400).json({ error: 'Post target required' });
       const post = await db.collection('posts').doc(targetId).get();
       if (!post.exists || (type !== 'mention' && post.data()?.authorId !== recipientId)) return res.status(403).json({ error: 'Notification target is not valid' });
+      if (type === 'like' && !(await db.collection('posts').doc(targetId).collection('likes').doc(decoded.uid).get()).exists) return res.status(403).json({ error: 'Like event not found' });
+      if (type === 'comment' && (await db.collection('posts').doc(targetId).collection('comments').where('authorId', '==', decoded.uid).limit(1).get()).empty) return res.status(403).json({ error: 'Comment event not found' });
       if (type === 'mention' && (!Array.isArray(post.data()?.mentions) || !post.data()!.mentions.includes(String(recipient.username || '').toLowerCase()))) return res.status(403).json({ error: 'Mention target is not valid' });
     }
     if (type === 'message') {
       const conv = targetId ? await db.collection('conversations').doc(targetId).get() : null;
       const ids = conv?.data()?.participantIds;
-      if (!conv?.exists || !Array.isArray(ids) || !ids.includes(decoded.uid) || !ids.includes(recipientId)) return res.status(403).json({ error: 'Conversation target is not valid' });
+      if (!conv?.exists || !Array.isArray(ids) || !ids.includes(decoded.uid) || !ids.includes(recipientId) || conv.data()?.lastSenderId !== decoded.uid) return res.status(403).json({ error: 'Conversation target is not valid' });
     }
     if (type === 'community') {
       const community = targetId ? await db.collection('communities').doc(targetId).get() : null;
