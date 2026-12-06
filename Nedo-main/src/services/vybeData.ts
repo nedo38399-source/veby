@@ -1404,7 +1404,7 @@ export async function getCommunityById(communityId: string): Promise<Community |
 export async function fetchCommunityMembers(communityId: string): Promise<CommunityMember[]> {
   const path = `communities/${communityId}/members`;
   try {
-    const snap = await getDocs(query(collection(db, 'communities', communityId, 'members'), limit(50)));
+    const snap = await getDocs(collection(db, 'communities', communityId, 'members'));
     return snap.docs.map((d) => d.data() as CommunityMember);
   } catch (err) {
     console.warn('Community members could not be loaded:', err);
