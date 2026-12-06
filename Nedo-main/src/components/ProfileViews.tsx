@@ -520,7 +520,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             {/* Stats */}
             <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-6">
               <div>
-                <span className="font-bold text-slate-900 dark:text-white tabular-nums">
+                <span className="font-bold text-slate-900 dark:text-white tabular-nums" dir="ltr">
                   {user.postsCount || combinedUserPosts.length}
                 </span>{' '}
                 <span className="text-xs text-slate-500">{t('posts')}</span>
@@ -530,17 +530,17 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 onClick={() => onOpenFollowersFollowing(user.uid, 'followers')}
                 className="hover:text-violet-600"
               >
-                <span className="font-bold text-slate-900 dark:text-white tabular-nums">
+                <span className="font-bold text-slate-900 dark:text-white tabular-nums" dir="ltr">
                   {user.followersCount || 0}
                 </span>{' '}
-                <span className="text-xs text-slate-500">{t('followers')}</span>
+                <span className="text-xs text-slate-500">{(user.followersCount || 0) === 1 ? t('followerSingular') : t('followers')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenFollowersFollowing(user.uid, 'following')}
                 className="hover:text-violet-600"
               >
-                <span className="font-bold text-slate-900 dark:text-white tabular-nums">
+                <span className="font-bold text-slate-900 dark:text-white tabular-nums" dir="ltr">
                   {user.followingCount || 0}
                 </span>{' '}
                 <span className="text-xs text-slate-500">{t('following')}</span>
