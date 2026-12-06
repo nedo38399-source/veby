@@ -650,7 +650,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
             {t('popularCreators')} ({matchedUsers.length})
           </h3>
           {matchedUsers.length === 0 ? (
-            <p className="text-xs text-slate-500">-</p>
+            <p className="text-xs text-slate-500">{t('noResults')}</p>
           ) : (
             <div className="grid sm:grid-cols-2 gap-2.5">
               {matchedUsers.map((u) => (
@@ -665,7 +665,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                     <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                       {u.displayName}
                     </p>
-                    <p className="text-xs text-slate-500 truncate">@{u.username}</p>
+                    <p className="text-xs text-slate-500 truncate" dir="ltr">@{u.username}</p>
                   </div>
                 </button>
               ))}
@@ -678,7 +678,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
             {t('posts')} ({matchedPosts.length})
           </h3>
           <div className="space-y-2.5">
-            {matchedPosts.map((p) => {
+            {matchedPosts.length === 0 ? <p className="text-xs text-slate-500">{t('noResults')}</p> : matchedPosts.map((p) => {
               const liveAuthor = usersMap?.[p.authorId];
               return (
                 <button
@@ -705,7 +705,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
               {t('navCommunities')} ({matchedComms.length})
             </h3>
             <div className="space-y-2">
-              {matchedComms.map((c) => (
+              {matchedComms.length === 0 ? <p className="text-xs text-slate-500">{t('noResults')}</p> : matchedComms.map((c) => (
                 <button
                   key={c.id}
                   type="button"
@@ -724,7 +724,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
               {t('navMarketplace')} ({matchedProducts.length})
             </h3>
             <div className="space-y-2">
-              {matchedProducts.map((pr) => (
+              {matchedProducts.length === 0 ? <p className="text-xs text-slate-500">{t('noResults')}</p> : matchedProducts.map((pr) => (
                 <button
                   key={pr.id}
                   type="button"
