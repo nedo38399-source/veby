@@ -29,14 +29,14 @@ export const LegalPage: React.FC<{ kind: LegalPageKind; onBack: () => void }> = 
         ['المشاركة', 'قد تتم معالجة البيانات بواسطة مزودي الاستضافة والتحليلات والخدمات التقنية اللازمة لتشغيل التطبيق، أو عند وجود التزام قانوني. لا نبيع بياناتك الشخصية.'],
         ['المحتوى والإعلانات في السوق', 'المعلومات التي تختار نشرها علناً، بما فيها إعلانات السوق، قد تكون مرئية للمستخدمين الآخرين. لا تضع معلومات حساسة في محتوى عام.'],
         ['حذف البيانات', 'يمكنك طلب حذف حسابك وبياناتك عبر إعدادات الحساب أو التواصل معنا. قد نحتفظ ببعض البيانات عند الضرورة القانونية أو الأمنية.'],
-        ['التواصل', 'لطلبات الخصوصية: [ضع بريد التواصل هنا].']
+        ['التواصل', 'لطلبات الخصوصية: لم يتم تحديد بريد تواصل رسمي بعد.']
       ] : [
         ['Data we collect', 'We may collect account and profile details, content you post, interactions, messages, and usage/device information needed to operate and protect the service.'],
         ['How we use data', 'We use data to operate and improve VYBE, show content, enable communication, prevent fraud and abuse, and meet legal obligations.'],
         ['Sharing', 'Data may be processed by hosting, analytics, and technical providers needed to run the app, or disclosed when legally required. We do not sell personal data.'],
         ['Content and marketplace listings', 'Information you choose to make public, including marketplace listings, may be visible to other users. Do not include sensitive information in public content.'],
         ['Data deletion', 'You may request deletion of your account and data through account settings or by contacting us. Some information may be retained when required for legal or security reasons.'],
-        ['Contact', 'For privacy requests: [insert contact email here].']
+        ['Contact', 'For privacy requests: No official contact email has been configured yet.']
       ]);
   return (
     <section className="max-w-3xl mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1426] p-5 sm:p-7 space-y-5">
