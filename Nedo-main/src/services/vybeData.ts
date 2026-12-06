@@ -1774,12 +1774,12 @@ export async function markConversationRead(
   try {
     const ownPrivate = await getDoc(doc(db, 'users', myUid, 'private', 'info')).catch(() => null);
     const showReadReceipts = ownPrivate?.exists() ? ownPrivate.data()?.privacySettings?.showReadReceipts !== false : true;
+    if (!showReadReceipts) return;
     if (conversation.unreadBy?.includes(myUid)) {
       await updateDoc(doc(db, 'conversations', conversation.id), {
         unreadBy: conversation.unreadBy.filter((id) => id !== myUid),
       });
     }
-    if (!showReadReceipts) return;
     const unreadIncoming = messages.filter((m) => m.senderId !== myUid && !m.read);
     if (unreadIncoming.length > 0) {
       const batch = writeBatch(db);
