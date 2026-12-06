@@ -279,11 +279,11 @@ export const PostCard: React.FC<PostCardProps> = ({
                 )}
               </div>
               <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <span className="truncate">@{authorUsername}</span>
+                <span className="truncate" dir="ltr">@{authorUsername}</span>
                 <span aria-hidden="true">·</span>
-                <span className="whitespace-nowrap">{formatRelativeTime(post.createdAt, language)}</span>
+                <span className="whitespace-nowrap" dir="ltr">{formatRelativeTime(post.createdAt, language)}</span>
                 <span aria-hidden="true">·</span>
-                <span className="whitespace-nowrap capitalize">{post.privacy}</span>
+                <span className="whitespace-nowrap">{t(post.privacy === 'public' ? 'privacyPublic' : post.privacy === 'followers' ? 'privacyFollowers' : 'privacyPrivate')}</span>
               </div>
             </div>
           </button>
