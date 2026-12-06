@@ -64,6 +64,7 @@ export const ShortVideosView: React.FC<ShortVideosViewProps> = ({
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
   const [commentActionError, setCommentActionError] = useState('');
   const [videoActionError, setVideoActionError] = useState('');
+  const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const likingRef = useRef(false);
   const sharingRef = useRef(false);
@@ -78,6 +79,7 @@ export const ShortVideosView: React.FC<ShortVideosViewProps> = ({
     setComments([]);
     setCommentActionError('');
     setVideoActionError('');
+    setVideoFailed(false);
   }, [current?.id]);
 
   useEffect(() => {
@@ -214,7 +216,11 @@ export const ShortVideosView: React.FC<ShortVideosViewProps> = ({
         <video
           ref={videoRef}
           key={current.id}
-          src={sanitizeExternalUrl(current.mediaUrls?.[0])}
+          src={sanitizeExternalUrl(current.mediaUrls?.[0]) || undefined}
+          poster={sanitizeExternalUrl(current.authorPhoto) || undefined}
+          preload="metadata"
+          onError={() => setVideoFailed(true)}
+          onLoadedData={() => setVideoFailed(false)}
           autoPlay
           loop
           muted={muted}
@@ -222,6 +228,7 @@ export const ShortVideosView: React.FC<ShortVideosViewProps> = ({
           onClick={togglePlay}
           className="w-full h-full object-contain cursor-pointer"
         />
+        {videoFailed && <div role="status" className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/90 p-6 text-center text-sm font-semibold text-white">{t('videoPlaybackError')}</div>}
 
         {/* Scrim */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
@@ -266,7 +273,7 @@ export const ShortVideosView: React.FC<ShortVideosViewProps> = ({
               />
               <div>
                 <p className="text-sm font-bold leading-tight">{videoAuthorName}</p>
-                <p className="text-xs text-white/75">@{videoAuthorUsername}</p>
+                <p className="text-xs text-white/75" dir="ltr">@{videoAuthorUsername}</p>
               </div>
             </button>
             <p className="text-xs text-white/90 line-clamp-3">{current.content}</p>
@@ -314,7 +321,7 @@ export const ShortVideosView: React.FC<ShortVideosViewProps> = ({
                 type="button"
                 disabled={index === 0}
                 onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                aria-label="Previous video"
+                aria-label={t('previousVideo')}
                 className="w-10 h-10 rounded-full bg-white/15 text-white disabled:opacity-30 flex items-center justify-center"
               >
                 <ChevronUp className="w-5 h-5" />
@@ -323,7 +330,7 @@ export const ShortVideosView: React.FC<ShortVideosViewProps> = ({
                 type="button"
                 disabled={index >= videos.length - 1}
                 onClick={() => setIndex((i) => Math.min(videos.length - 1, i + 1))}
-                aria-label="Next video"
+                aria-label={t('nextVideo')}
                 className="w-10 h-10 rounded-full bg-white/15 text-white disabled:opacity-30 flex items-center justify-center"
               >
                 <ChevronDown className="w-5 h-5" />
