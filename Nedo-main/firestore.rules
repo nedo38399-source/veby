@@ -1205,7 +1205,7 @@ service cloud.firestore {
 }
 ) && incoming().keys().hasOnly(['uid', 'createdAt']) && incoming().uid == request.auth.uid && incoming().createdAt == request.time && !exists(/databases/$(database)/documents/usernames/$(handle)) && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)) && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == handle;
       allow update: if false;
-      allow delete: if isSignedIn() && existing().uid == request.auth.uid && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow delete: if isSignedIn() && existing().uid == request.auth.uid && (!existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)) || getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username != handle);
     }
 
     match /users/{userId} {
