@@ -292,7 +292,9 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
       const list = await fetchCommunityMembers(community.id);
       setMembers(list);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : t('errorGeneric'));
+      console.warn('Community members unavailable:', err);
+      setMembers([]);
+      setActionError('');
     }
   };
 
@@ -443,7 +445,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
         )
       ) : (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1426] divide-y divide-slate-100 dark:divide-slate-800">
-          {members.map((m) => {
+          {members.length === 0 ? <p className="p-6 text-center text-sm text-slate-500">{t('noCommunityMembers')}</p> : members.map((m) => {
             const liveMember = usersMap?.[m.userId];
             const memberName = liveMember?.displayName || m.displayName || m.userId;
             const memberPhoto = liveMember ? liveMember.photoURL : m.photoURL;
