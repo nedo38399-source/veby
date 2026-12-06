@@ -926,7 +926,12 @@ service cloud.firestore {
 
       match /members/{userId} {
         allow get: if isValidId(communityId) && isValidId(userId) && isSignedIn();
-        allow list: if isSignedIn() && resource.data.userId is string;
+        allow list: if isSignedIn() && resource.data.userId is string &&
+          exists(/databases/$(database)/documents/communities/$(communityId)) && (
+            get(/databases/$(database)/documents/communities/$(communityId)).data.isPrivate == false ||
+            get(/databases/$(database)/documents/communities/$(communityId)).data.creatorId == request.auth.uid ||
+            exists(/databases/$(database)/documents/communities/$(communityId)/members/$(request.auth.uid))
+          );
         allow create: if isValidId(communityId) && isValidId(userId) && isOwner(userId) &&
           isNotSuspended() &&
           exists(/databases/$(database)/documents/communities/$(communityId)) &&
