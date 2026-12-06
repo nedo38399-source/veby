@@ -1374,6 +1374,16 @@ export async function createCommunity(params: {
   }
 }
 
+export async function getCommunityById(communityId: string): Promise<Community | null> {
+  try {
+    const snap = await getDoc(doc(db, 'communities', communityId));
+    return snap.exists() ? ({ id: snap.id, ...snap.data() } as Community) : null;
+  } catch (err) {
+    console.warn('Community deep link could not be resolved:', err);
+    return null;
+  }
+}
+
 export async function fetchCommunityMembers(communityId: string): Promise<CommunityMember[]> {
   const path = `communities/${communityId}/members`;
   try {
