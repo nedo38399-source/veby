@@ -291,6 +291,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
     try {
       const list = await fetchCommunityMembers(community.id);
       setMembers(list);
+      setCount(list.length);
     } catch (err) {
       console.warn('Community members unavailable:', err);
       setMembers([]);
@@ -359,7 +360,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300">{community.description}</p>
             <p className="text-xs text-slate-500 tabular-nums pt-1">
-              <span dir="ltr">{members.length}</span> {members.length === 1 ? t('memberSingular') : t('members')}
+              <span dir="ltr">{count}</span> {count === 1 ? t('memberSingular') : t('members')}
             </p>
           </div>
 
@@ -413,7 +414,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          {members.length === 1 ? t('memberSingular') : t('members')} (<span dir="ltr">{members.length}</span>)
+          {count === 1 ? t('memberSingular') : t('members')} (<span dir="ltr">{count}</span>)
         </button>
       </div>
 
