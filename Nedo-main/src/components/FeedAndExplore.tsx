@@ -734,7 +734,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                   <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                     {pr.title}
                   </span>
-                  <span className="text-xs font-mono text-violet-600 dark:text-cyan-400">
+                  <span className="text-xs font-mono text-violet-600 dark:text-cyan-400" dir="ltr">
                     ${pr.price}
                   </span>
                 </button>
