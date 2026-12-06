@@ -1783,7 +1783,7 @@ export async function markConversationRead(
 // ---------------------------------------------------------------------------
 export async function createNotification(params: {
   recipientId: string;
-  actor: UserPublic;
+  actor: Pick<UserPublic, 'uid' | 'displayName' | 'photoURL'>;
   type: NotificationType;
   targetId?: string;
   message: string;
