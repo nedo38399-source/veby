@@ -1,0 +1,67 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
+
+function adminApp() {
+  if (getApps().length) return getApps()[0];
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!raw) throw new Error('Firebase Admin configuration is missing.');
+  const sa = JSON.parse(raw);
+  return initializeApp({ credential: cert({ projectId: sa.project_id, clientEmail: sa.client_email, privateKey: sa.private_key.replace(/\\n/g, '\n') }), projectId: sa.project_id });
+}
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Method not allowed' }); }
+  try {
+    const token = (req.headers.authorization || '').match(/^Bearer\s+(.+)$/i)?.[1];
+    if (!token) return res.status(401).json({ error: 'Authentication required' });
+    const app = adminApp();
+    const decoded = await getAuth(app).verifyIdToken(token);
+    const db = process.env.FIREBASE_DATABASE_ID ? getFirestore(app, process.env.FIREBASE_DATABASE_ID) : getFirestore(app);
+    const recipientId = typeof req.body?.recipientId === 'string' ? req.body.recipientId : '';
+    const type = typeof req.body?.type === 'string' ? req.body.type : '';
+    const targetId = typeof req.body?.targetId === 'string' ? req.body.targetId : '';
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(recipientId) || recipientId === decoded.uid) return res.status(400).json({ error: 'Invalid recipient' });
+    const allowed = ['follow','like','comment','mention','message','community','verification','appeal'];
+    if (!allowed.includes(type)) return res.status(400).json({ error: 'Invalid notification type' });
+    const [actorSnap, recipientSnap] = await Promise.all([db.collection('users').doc(decoded.uid).get(), db.collection('users').doc(recipientId).get()]);
+    if (!actorSnap.exists || !recipientSnap.exists) return res.status(404).json({ error: 'User not found' });
+    const actor = actorSnap.data()!;
+    const recipient = recipientSnap.data()!;
+    if (actor.isSuspended === true) return res.status(403).json({ error: 'Account unavailable' });
+    if (type === 'verification' || type === 'appeal') {
+      const adminSnap = await db.collection('admins').doc(decoded.uid).get();
+      const authority = await db.collection('system').doc('authority').get();
+      if (!adminSnap.exists && authority.data()?.superAdminUid !== decoded.uid) return res.status(403).json({ error: 'Not allowed' });
+    }
+    if (targetId && !/^[A-Za-z0-9_-]{1,260}$/.test(targetId)) return res.status(400).json({ error: 'Invalid target' });
+    let message = 'لديك إشعار جديد على VYBE';
+    const actorName = String(actor.displayName || 'VYBE').slice(0,60);
+    if (type === 'follow') message = 'بدأ بمتابعتك';
+    if (type === 'like') message = 'أعجب بمنشورك';
+    if (type === 'comment') message = 'علّق على منشورك';
+    if (type === 'mention') message = 'أشار إليك في منشور';
+    if (type === 'message') message = 'أرسل إليك رسالة';
+    if (type === 'community') message = 'لديك تحديث جديد في مجتمعك';
+    if (type === 'verification') message = 'تم تحديث طلب التوثيق الخاص بك';
+    if (type === 'appeal') message = 'تم تحديث طلب الاستئناف الخاص بك';
+    const ref = db.collection('notifications').doc();
+    const data: Record<string, unknown> = { recipientId, actorId: decoded.uid, actorName, type, message, read: false, createdAt: FieldValue.serverTimestamp() };
+    if (actor.photoURL) data.actorPhoto = String(actor.photoURL).slice(0,200000);
+    if (targetId) data.targetId = targetId;
+    await ref.set(data);
+    try {
+      const tokenSnap = await db.collection('pushTokens').doc(recipientId + '_web').get();
+      const pushToken = tokenSnap.data()?.token;
+      if (typeof pushToken === 'string' && pushToken.length >= 20) {
+        const base = (process.env.VYBE_PUBLIC_APP_URL || 'https://vybe-social-gamma.vercel.app').replace(/\/$/, '');
+        await getMessaging(app).send({ token: pushToken, notification: { title: actorName, body: message }, data: { notificationId: ref.id, url: base + '/?notificationId=' + encodeURIComponent(ref.id) }, webpush: { notification: { icon: base + '/pwa-192x192.png', badge: base + '/pwa-192x192.png' } } });
+      }
+    } catch (pushError) { console.warn('VYBE push send failed:', pushError); }
+    return res.status(201).json({ ok: true, notificationId: ref.id });
+  } catch (error) {
+    console.error('VYBE notification failed:', error);
+    return res.status(500).json({ error: 'Notification could not be created' });
+  }
+}
