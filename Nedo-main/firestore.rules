@@ -862,9 +862,7 @@ service cloud.firestore {
           canReadPostData(get(/databases/$(database)/documents/posts/$(postId)).data) &&
           isValidPostShare(incoming()) &&
           incoming().userId == request.auth.uid &&
-          incoming().createdAt == request.time &&
-          getAfter(/databases/$(database)/documents/posts/$(postId)).data.sharesCount ==
-            get(/databases/$(database)/documents/posts/$(postId)).data.sharesCount + 1;
+          incoming().createdAt == request.time;
         allow delete: if isValidId(postId) && isValidId(userId) && (isOwner(userId) || hasPermission('manage_content'));
       }
 

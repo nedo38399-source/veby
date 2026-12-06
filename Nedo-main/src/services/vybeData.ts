@@ -490,7 +490,8 @@ export async function toggleFollowUser(
         ? Number(followerSnap.data().followingCount ?? 0)
         : Number(follower.followingCount ?? 0);
 
-      if (currentlyFollowing) {
+      const actuallyFollowing = followSnap.exists();
+      if (actuallyFollowing) {
         if (!followSnap.exists()) {
           return false;
         }

@@ -580,7 +580,8 @@ const VybeShell: React.FC = () => {
       );
       try {
         await toggleFollowUser(profile, target, isF);
-      } catch {
+      } catch (followError) {
+        console.error('VYBE follow write failed:', followError);
         getFollowingIds(profile.uid).then(setFollowingIds).catch(() => {});
         setUsers((prev) =>
           prev.map((u) =>
