@@ -71,6 +71,14 @@ service cloud.firestore {
       return isSuperAdmin() || (isAdminRecordExists() && hasAdminPerm(perm));
     }
 
+    function allowsMessageFrom(recipientId, senderId) {
+      let privatePath = /databases/$(database)/documents/users/$(recipientId)/private/info;
+      let privacy = exists(privatePath) && 'privacySettings' in get(privatePath).data
+        ? get(privatePath).data.privacySettings : {};
+      let mode = 'allowMessagesFrom' in privacy ? privacy.allowMessagesFrom : 'everyone';
+      return mode == 'everyone' || (mode == 'followers' && exists(/databases/$(database)/documents/follows/$(senderId + '_' + recipientId)));
+    }
+
     function isNotSuspended() {
       return isSignedIn() && (
         !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
@@ -1025,6 +1033,7 @@ service cloud.firestore {
           !isConversationBlocked(get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds) &&
           isValidMessage(incoming()) &&
           incoming().senderId == request.auth.uid &&
+          allowsMessageFrom(get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds[0] == request.auth.uid ? get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds[1] : get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds[0], request.auth.uid) &&
           incoming().read == false &&
           (('text' in incoming() && incoming().text.size() > 0) ||
            ('imageUrl' in incoming() && incoming().imageUrl.size() > 0)) &&
