@@ -411,7 +411,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          {t('members')} ({members.length})
+          {members.length === 1 ? t('memberSingular') : t('members')} (<span dir="ltr">{members.length}</span>)
         </button>
       </div>
 
