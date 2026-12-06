@@ -200,6 +200,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
+      const normalizedHandle = String(publicData.username || '').toLowerCase();
+      if (normalizedHandle.length >= 3) {
+        try {
+          const reservationRef = doc(db, 'usernames', normalizedHandle);
+          await runTransaction(db, async (tx) => {
+            const reservation = await tx.get(reservationRef);
+            if (!reservation.exists()) tx.set(reservationRef, { uid: user.uid, createdAt: serverTimestamp() });
+            else if (reservation.data().uid !== user.uid) console.warn('Existing VYBE handle is already reserved by another account.');
+          });
+        } catch (reservationError) { console.warn('Could not backfill username reservation:', reservationError); }
+      }
+
       let privateSnap;
       try {
         privateSnap = await getDoc(privateRef);
