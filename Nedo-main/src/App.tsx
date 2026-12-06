@@ -61,6 +61,7 @@ import {
   getPostById,
   getUserByUsername,
   getUserPublic,
+  getCommunityById,
   listActiveAds,
   startOrOpenConversation,
   submitContentAppeal,
@@ -99,6 +100,7 @@ const routeFromPath = (pathname: string): ScreenRoute => {
   if (path === '/settings/profile') return 'edit_profile';
   if (path === '/help') return 'help_support';
   if (path === '/admin') return 'admin_dashboard';
+  if (path === '/creator-studio') return 'creator_studio';
   if (path === '/followers') return 'followers_following';
   if (/^\/product\/[^/]+$/.test(path)) return 'product_details';
   if (/^\/community\/[^/]+$/.test(path)) return 'community_details';
@@ -288,7 +290,7 @@ const VybeShell: React.FC = () => {
     else if (route === 'community_details' && selectedCommunity?.id) nextPath = '/community/' + encodeURIComponent(selectedCommunity.id);
     else if (route === 'profile' && selectedProfileUid) nextPath = '/u/' + encodeURIComponent(usersMap[selectedProfileUid]?.username || selectedProfileUid);
     else {
-      const paths: Partial<Record<ScreenRoute, string>> = { feed: '/feed', explore: '/explore', short_videos: '/videos', communities: '/communities', messages: '/messages', notifications: '/notifications', marketplace: '/marketplace', search: '/search', settings: '/settings', privacy_settings: '/settings/privacy', blocked_users: '/settings/blocked', edit_profile: '/settings/profile', help_support: '/help', admin_dashboard: '/admin', followers_following: '/followers', terms: '/terms', privacy: '/privacy' };
+      const paths: Partial<Record<ScreenRoute, string>> = { feed: '/feed', explore: '/explore', short_videos: '/videos', communities: '/communities', messages: '/messages', notifications: '/notifications', marketplace: '/marketplace', search: '/search', settings: '/settings', privacy_settings: '/settings/privacy', blocked_users: '/settings/blocked', edit_profile: '/settings/profile', help_support: '/help', admin_dashboard: '/admin', creator_studio: '/creator-studio', followers_following: '/followers', terms: '/terms', privacy: '/privacy' };
       nextPath = paths[route];
     }
     if (nextPath && window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
@@ -366,7 +368,8 @@ const VybeShell: React.FC = () => {
     const postParam = params.get('post')?.trim() || (pathParts[0] === 'post' ? pathParts[1] : '');
     const uidParam = params.get('uid')?.trim();
     const usernameParam = params.get('u')?.trim() || (pathParts[0] === 'u' ? pathParts[1] : '');
-    if (!postParam && !uidParam && !usernameParam) return;
+    const communityParam = pathParts[0] === 'community' ? pathParts[1] : '';
+    if (!postParam && !uidParam && !usernameParam && !communityParam) return;
 
     deepLinkHandledRef.current = true;
     if (postParam) {
@@ -390,6 +393,12 @@ const VybeShell: React.FC = () => {
         .finally(() => {
           setPostLoading(false);
         });
+    } else if (communityParam) {
+      const id = decodeURIComponent(communityParam);
+      const cached = communities.find((entry) => entry.id === id);
+      setRoute('community_details');
+      if (cached) setSelectedCommunity(cached);
+      else getCommunityById(id).then(setSelectedCommunity).catch(() => setSelectedCommunity(null));
     } else if (uidParam) {
       setSelectedProfileUid(uidParam);
       setRoute('profile');
@@ -401,7 +410,7 @@ const VybeShell: React.FC = () => {
         })
         .catch(() => {});
     }
-  }, [firebaseUser, profile, requestHydrateUsers]);
+  }, [firebaseUser, profile, requestHydrateUsers, communities]);
 
   if (!splashDone || !isAuthReady) {
     return <SplashScreen />;
@@ -839,7 +848,7 @@ const VybeShell: React.FC = () => {
                 <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                   {profile.displayName}
                 </p>
-                <p className="text-xs text-slate-500 truncate">@{profile.username}</p>
+                <p className="text-xs text-slate-500 truncate" dir="ltr">@{profile.username}</p>
               </div>
             </button>
           </div>
@@ -1144,6 +1153,7 @@ const VybeShell: React.FC = () => {
               onBack={() => setRoute('settings')}
             />
           )}
+          {route === 'creator_studio' && <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1426] p-8 text-center"><h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">{t('planCreatorStudio')}</h1><p className="mt-2 text-sm text-slate-500">{t('comingSoon')}</p></div>}
           {route === 'admin_dashboard' && (
             <AdminDashboard
               posts={posts}
@@ -1195,7 +1205,7 @@ const VybeShell: React.FC = () => {
                             <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                               {u.displayName}
                             </p>
-                            <p className="text-[11px] text-slate-500 truncate">@{u.username}</p>
+                            <p className="text-[11px] text-slate-500 truncate" dir="ltr">@{u.username}</p>
                           </div>
                         </button>
                         <button
