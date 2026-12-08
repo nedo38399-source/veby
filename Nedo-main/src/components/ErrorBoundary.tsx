@@ -25,7 +25,7 @@ export class ErrorBoundary extends React.Component<
 
   render() {
     if (this.state.hasError) {
-      const readable = 'حصلت مشكلة غير متوقعة في VYBE. حاول تاني.';
+      const readable = (() => { try { return localStorage.getItem('vybe_lang') === 'ar' ? 'حصلت مشكلة غير متوقعة في VYBE. حاول تاني.' : 'Something went wrong in VYBE. Please try again.'; } catch { return 'حصلت مشكلة غير متوقعة في VYBE. حاول تاني.'; } })();
       return (
         <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#070B19] p-6">
           <div className="max-w-md w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0F172A] p-6 text-center">
@@ -33,7 +33,7 @@ export class ErrorBoundary extends React.Component<
               <AlertTriangle className="w-6 h-6" />
             </div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              حدثت مشكلة في VYBE
+              Something interrupted VYBE
             </h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 break-words">
               {readable}
@@ -46,7 +46,7 @@ export class ErrorBoundary extends React.Component<
               className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
-              إعادة تحميل التطبيق
+              Reload Application
             </button>
           </div>
         </div>
