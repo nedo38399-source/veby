@@ -297,6 +297,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
       cleanupSubs();
       setFirebaseUser(user);
+      setAuthError(null);
+      setProfile(null);
+      setPrivateData(null);
       if (!user) {
         setProfile(null);
         setPrivateData(null);
@@ -355,6 +358,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             handleFirestoreError(err, OperationType.GET, `users/${user.uid}/private/info`)
         );
       } catch (err) {
+        // Keep the Firebase session intact, but expose the bootstrap failure so
+        // the UI does not silently fall back to the signed-out experience.
+        const message = mapAuthError(err);
+        setAuthError(message);
         console.error('Auth bootstrap error:', err);
       } finally {
         setIsAuthReady(true);
