@@ -280,7 +280,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
   const { t, isRTL } = useLanguage();
   const [members, setMembers] = useState<CommunityMember[]>([]);
   const [tab, setTab] = useState<'posts' | 'members'>('posts');
-  const [count, setCount] = useState(community.membersCount);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busyJoin, setBusyJoin] = useState(false);
   const [busyRoleUid, setBusyRoleUid] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
@@ -291,18 +291,18 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
     try {
       const list = await fetchCommunityMembers(community.id);
       setMembers(list);
-      setCount(list.length);
+      setLoadFailed(false);
     } catch (err) {
       console.warn('Community members unavailable:', err);
       setMembers([]);
-      setActionError('');
+      setLoadFailed(true);
     }
   };
 
   useEffect(() => {
     setTab('posts');
     setMembers([]);
-    setCount(community.membersCount);
+    setLoadFailed(false);
     setActionError('');
     loadMembers();
   }, [community.id]);
@@ -317,7 +317,6 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
     setActionError('');
     try {
       const nowMember = await toggleCommunityMembership(community, profile, isMember);
-      setCount((c) => Math.max(0, c + (nowMember ? 1 : -1)));
       await loadMembers();
     } catch (err) {
       setActionError(t('communityActionFailed'));
@@ -360,7 +359,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300">{community.description}</p>
             <p className="text-xs text-slate-500 tabular-nums pt-1">
-              <span dir="ltr">{count}</span> {count === 1 ? t('memberSingular') : t('members')}
+              <span dir="ltr">{members.length}</span> {members.length === 1 ? t('memberSingular') : members.length === 0 ? t('noCommunityMembers') : t('members')}
             </p>
           </div>
 
@@ -414,7 +413,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          {count === 1 ? t('memberSingular') : t('members')} (<span dir="ltr">{count}</span>)
+          {members.length === 1 ? t('memberSingular') : members.length === 0 ? t('noCommunityMembers') : t('members')} (<span dir="ltr">{members.length}</span>)
         </button>
       </div>
 
@@ -446,7 +445,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
         )
       ) : (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1426] divide-y divide-slate-100 dark:divide-slate-800">
-          {members.length === 0 ? <p className="p-6 text-center text-sm text-slate-500">{t('noCommunityMembers')}</p> : members.map((m) => {
+          {loadFailed ? <p className="p-6 text-center text-sm text-rose-600">{t('communityLoadFailed')}</p> : members.length === 0 ? <p className="p-6 text-center text-sm text-slate-500">{t('noCommunityMembers')}</p> : members.map((m) => {
             const liveMember = usersMap?.[m.userId];
             const memberName = liveMember?.displayName || m.displayName || m.userId;
             const memberPhoto = liveMember ? liveMember.photoURL : m.photoURL;
