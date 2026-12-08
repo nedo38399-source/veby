@@ -116,7 +116,7 @@ export const CommunitiesView: React.FC<CommunitiesViewProps> = ({
               </div>
               <div className="p-4">
                 <p className="text-xs font-medium text-violet-600 dark:text-cyan-400">
-                  {c.category}
+                  {({ 'Design & Art': t('communityCategoryDesignArt'), Technology: t('communityCategoryTechnology'), Music: t('communityCategoryMusic'), Photography: t('communityCategoryPhotography'), Entrepreneurship: t('communityCategoryEntrepreneurship') } as Record<string, string>)[c.category] || c.category}
                 </p>
                 <h3 className="mt-0.5 font-display text-base font-bold text-slate-900 dark:text-white truncate">
                   {c.name}
@@ -175,11 +175,11 @@ export const CommunitiesView: React.FC<CommunitiesViewProps> = ({
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
                 >
-                  <option value="Design & Art">Design & Art</option>
-                  <option value="Technology">Technology</option>
-                  <option value="Music">Music</option>
-                  <option value="Photography">Photography</option>
-                  <option value="Entrepreneurship">Entrepreneurship</option>
+                  <option value="Design & Art">{t('communityCategoryDesignArt')}</option>
+                  <option value="Technology">{t('communityCategoryTechnology')}</option>
+                  <option value="Music">{t('communityCategoryMusic')}</option>
+                  <option value="Photography">{t('communityCategoryPhotography')}</option>
+                  <option value="Entrepreneurship">{t('communityCategoryEntrepreneurship')}</option>
                 </select>
               </div>
               <div>
