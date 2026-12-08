@@ -848,7 +848,7 @@ const VybeShell: React.FC = () => {
                 <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                   {profile.displayName}
                 </p>
-                <p className="text-xs text-slate-500 truncate" dir="ltr">@{profile.username}</p>
+                <p className="text-xs text-slate-500 truncate" dir="ltr">@<span dir="ltr">{String(profile.username || '').replace(/^@+/, '')}</span></p>
               </div>
             </button>
           </div>
@@ -1205,7 +1205,7 @@ const VybeShell: React.FC = () => {
                             <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                               {u.displayName}
                             </p>
-                            <p className="text-[11px] text-slate-500 truncate" dir="ltr">@{u.username}</p>
+                            <p className="text-[11px] text-slate-500 truncate" dir="ltr">@<span dir="ltr">{String(u.username || '').replace(/^@+/, '')}</span></p>
                           </div>
                         </button>
                         <button
