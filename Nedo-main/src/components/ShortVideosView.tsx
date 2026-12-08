@@ -217,7 +217,7 @@ export const ShortVideosView: React.FC<ShortVideosViewProps> = ({
           ref={videoRef}
           key={current.id}
           src={sanitizeExternalUrl(current.mediaUrls?.[0]) || undefined}
-          poster={sanitizeExternalUrl(current.authorPhoto) || undefined}
+          poster={sanitizeExternalUrl((current as any).posterUrl || (current as any).thumbnailUrl || current.authorPhoto) || undefined}
           preload="metadata"
           onError={() => setVideoFailed(true)}
           onLoadedData={() => setVideoFailed(false)}
