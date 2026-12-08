@@ -500,7 +500,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500">@{user.username}</p>
+            <p className="text-xs text-slate-500">@<span dir="ltr">{String(user.username || '').replace(/^@+/, '')}</span></p>
             {user.bio && (
               <p className="mt-2.5 text-sm text-slate-700 dark:text-slate-200 max-w-2xl">
                 {user.bio}
@@ -1120,7 +1120,7 @@ export const FollowersFollowingView: React.FC<{
         </button>
         {targetUser && (
           <span className="text-xs font-medium text-slate-500 truncate">
-            {targetUser.displayName} (@{targetUser.username})
+            {targetUser.displayName} (@<span dir="ltr">{String(targetUser.username || '').replace(/^@+/, '')}</span>)
           </span>
         )}
       </div>
@@ -1206,7 +1206,7 @@ export const FollowersFollowingView: React.FC<{
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 truncate">@{u.username}</p>
+                    <p className="text-xs text-slate-500 truncate">@<span dir="ltr">{String(u.username || '').replace(/^@+/, '')}</span></p>
                   </div>
                 </button>
                 {u.uid !== profile?.uid && (
