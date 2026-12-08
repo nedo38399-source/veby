@@ -59,7 +59,7 @@ export const CommunitiesView: React.FC<CommunitiesViewProps> = ({
       setDescription('');
       setCoverUrl('');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : t('errorGeneric'));
+      setFormError(t('communityActionFailed'));
     } finally {
       setBusy(false);
     }
@@ -352,7 +352,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
         <div className="p-5 flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1 max-w-xl">
             <p className="text-xs font-semibold text-violet-600 dark:text-cyan-400">
-              {community.category}
+              {({ 'Design & Art': t('communityCategoryDesignArt'), Technology: t('communityCategoryTechnology'), Music: t('communityCategoryMusic'), Photography: t('communityCategoryPhotography'), Entrepreneurship: t('communityCategoryEntrepreneurship') } as Record<string, string>)[community.category] || community.category}
             </p>
             <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
               {community.name}
