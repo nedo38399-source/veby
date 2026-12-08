@@ -279,7 +279,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 )}
               </div>
               <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <span className="truncate" dir="ltr">@{authorUsername}</span>
+                <span className="truncate" dir="ltr">@<span dir="ltr">{String(authorUsername || '').replace(/^@+/, '')}</span></span>
                 <span aria-hidden="true">·</span>
                 <span className="whitespace-nowrap" dir="ltr">{formatRelativeTime(post.createdAt, language)}</span>
                 <span aria-hidden="true">·</span>
@@ -565,7 +565,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                             <span className="font-semibold text-slate-900 dark:text-white truncate">
                               {commenterName}
                             </span>
-                            <span className="text-slate-400 truncate">@{commenterUsername}</span>
+                            <span className="text-slate-400 truncate">@<span dir="ltr">{String(commenterUsername || '').replace(/^@+/, '')}</span></span>
                             <span className="text-slate-400" aria-hidden="true">·</span>
                             <span className="text-[11px] text-slate-400 whitespace-nowrap">
                               {formatRelativeTime(c.createdAt, language)}

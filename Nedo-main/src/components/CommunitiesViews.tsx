@@ -59,7 +59,7 @@ export const CommunitiesView: React.FC<CommunitiesViewProps> = ({
       setDescription('');
       setCoverUrl('');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : t('errorGeneric'));
+      setFormError(t('communityActionFailed'));
     } finally {
       setBusy(false);
     }
@@ -116,7 +116,7 @@ export const CommunitiesView: React.FC<CommunitiesViewProps> = ({
               </div>
               <div className="p-4">
                 <p className="text-xs font-medium text-violet-600 dark:text-cyan-400">
-                  {c.category}
+                  {({ 'Design & Art': t('communityCategoryDesignArt'), Technology: t('communityCategoryTechnology'), Music: t('communityCategoryMusic'), Photography: t('communityCategoryPhotography'), Entrepreneurship: t('communityCategoryEntrepreneurship') } as Record<string, string>)[c.category] || c.category}
                 </p>
                 <h3 className="mt-0.5 font-display text-base font-bold text-slate-900 dark:text-white truncate">
                   {c.name}
@@ -175,11 +175,11 @@ export const CommunitiesView: React.FC<CommunitiesViewProps> = ({
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
                 >
-                  <option value="Design & Art">Design & Art</option>
-                  <option value="Technology">Technology</option>
-                  <option value="Music">Music</option>
-                  <option value="Photography">Photography</option>
-                  <option value="Entrepreneurship">Entrepreneurship</option>
+                  <option value="Design & Art">{t('communityCategoryDesignArt')}</option>
+                  <option value="Technology">{t('communityCategoryTechnology')}</option>
+                  <option value="Music">{t('communityCategoryMusic')}</option>
+                  <option value="Photography">{t('communityCategoryPhotography')}</option>
+                  <option value="Entrepreneurship">{t('communityCategoryEntrepreneurship')}</option>
                 </select>
               </div>
               <div>
@@ -280,7 +280,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
   const { t, isRTL } = useLanguage();
   const [members, setMembers] = useState<CommunityMember[]>([]);
   const [tab, setTab] = useState<'posts' | 'members'>('posts');
-  const [count, setCount] = useState(community.membersCount);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busyJoin, setBusyJoin] = useState(false);
   const [busyRoleUid, setBusyRoleUid] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
@@ -291,18 +291,18 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
     try {
       const list = await fetchCommunityMembers(community.id);
       setMembers(list);
-      setCount(list.length);
+      setLoadFailed(false);
     } catch (err) {
       console.warn('Community members unavailable:', err);
       setMembers([]);
-      setActionError('');
+      setLoadFailed(true);
     }
   };
 
   useEffect(() => {
     setTab('posts');
     setMembers([]);
-    setCount(community.membersCount);
+    setLoadFailed(false);
     setActionError('');
     loadMembers();
   }, [community.id]);
@@ -317,7 +317,6 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
     setActionError('');
     try {
       const nowMember = await toggleCommunityMembership(community, profile, isMember);
-      setCount((c) => Math.max(0, c + (nowMember ? 1 : -1)));
       await loadMembers();
     } catch (err) {
       setActionError(t('communityActionFailed'));
@@ -353,14 +352,14 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
         <div className="p-5 flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1 max-w-xl">
             <p className="text-xs font-semibold text-violet-600 dark:text-cyan-400">
-              {community.category}
+              {({ 'Design & Art': t('communityCategoryDesignArt'), Technology: t('communityCategoryTechnology'), Music: t('communityCategoryMusic'), Photography: t('communityCategoryPhotography'), Entrepreneurship: t('communityCategoryEntrepreneurship') } as Record<string, string>)[community.category] || community.category}
             </p>
             <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
               {community.name}
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300">{community.description}</p>
             <p className="text-xs text-slate-500 tabular-nums pt-1">
-              <span dir="ltr">{count}</span> {count === 1 ? t('memberSingular') : t('members')}
+              {members.length === 0 ? t('noCommunityMembers') : <><span dir="ltr">{members.length}</span> {members.length === 1 ? t('memberSingular') : t('members')}</>}
             </p>
           </div>
 
@@ -414,7 +413,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          {count === 1 ? t('memberSingular') : t('members')} (<span dir="ltr">{count}</span>)
+          {members.length === 0 ? t('noCommunityMembers') : <>{members.length === 1 ? t('memberSingular') : t('members')} (<span dir="ltr">{members.length}</span>)</>}
         </button>
       </div>
 
@@ -446,7 +445,7 @@ export const CommunityDetailsView: React.FC<CommunityDetailsProps> = ({
         )
       ) : (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1426] divide-y divide-slate-100 dark:divide-slate-800">
-          {members.length === 0 ? <p className="p-6 text-center text-sm text-slate-500">{t('noCommunityMembers')}</p> : members.map((m) => {
+          {loadFailed ? <p className="p-6 text-center text-sm text-rose-600">{t('communityLoadFailed')}</p> : members.length === 0 ? <p className="p-6 text-center text-sm text-slate-500">{t('noCommunityMembers')}</p> : members.map((m) => {
             const liveMember = usersMap?.[m.userId];
             const memberName = liveMember?.displayName || m.displayName || m.userId;
             const memberPhoto = liveMember ? liveMember.photoURL : m.photoURL;

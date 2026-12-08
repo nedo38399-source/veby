@@ -421,7 +421,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     <p className="text-sm font-bold text-slate-900 dark:text-white min-w-0 break-words line-clamp-2">
                       {other.displayName}
                     </p>
-                    <p className="text-xs text-slate-500 truncate" dir="ltr">@{other.username}</p>
+                    <p className="text-xs text-slate-500 truncate" dir="ltr">@<span dir="ltr">{String(other.username || '').replace(/^@+/, '')}</span></p>
                   </div>
                 </button>
               </div>

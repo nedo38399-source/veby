@@ -25,6 +25,7 @@ import {
   subscribeUserPosts,
   subscribeUserPublic,
   updateUserPublicProfile,
+  isUsernameAvailable,
 } from '../services/vybeData';
 import type { Post, UserPublic } from '../types/vybe';
 import { compressImageFile, sanitizeMediaUrl } from '../utils/imageCompressor';
@@ -499,7 +500,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500">@{user.username}</p>
+            <p className="text-xs text-slate-500">@<span dir="ltr">{String(user.username || '').replace(/^@+/, '')}</span></p>
             {user.bio && (
               <p className="mt-2.5 text-sm text-slate-700 dark:text-slate-200 max-w-2xl">
                 {user.bio}
@@ -701,6 +702,7 @@ export const EditProfileView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
   const { t, isRTL } = useLanguage();
   const [displayName, setDisplayName] = useState(profile?.displayName || '');
   const [username, setUsername] = useState(profile?.username || '');
+  const [usernameTaken, setUsernameTaken] = useState(false);
   const [bio, setBio] = useState(profile?.bio || '');
   const [country, setCountry] = useState(profile?.country || '');
   const [interests, setInterests] = useState((profile?.interests || []).join(', '));
@@ -731,7 +733,7 @@ export const EditProfileView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
     e.preventDefault();
     if (!profile) return;
     const cleanName = displayName.trim().slice(0, 60);
-    const cleanUsername = username.trim().toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 30);
+    const cleanUsername = username.trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_.]/g, '').slice(0, 30);
     if (!cleanName) {
       setError(t('displayName'));
       return;
@@ -743,6 +745,8 @@ export const EditProfileView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
     setBusy(true);
     setError('');
     try {
+      const available = await isUsernameAvailable(cleanUsername, profile.uid);
+      if (!available) { setUsernameTaken(true); setError(t('usernameTaken')); return; }
       const parsedInterests = interests
         .split(',')
         .map((s) => s.trim())
@@ -898,10 +902,13 @@ export const EditProfileView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
               value={username}
               onChange={(e) => {
                 dirtyRef.current = true;
-                setUsername(e.target.value);
+                setUsername(e.target.value.replace(/^@+/, ''));
+                setUsernameTaken(false);
               }}
+              onBlur={async () => { try { setUsernameTaken(!(await isUsernameAvailable(username, profile?.uid))); } catch { setUsernameTaken(false); } }}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
             />
+            {usernameTaken && <p className="mt-1 text-xs text-rose-600">{t('usernameTaken')}</p>}
           </div>
         </div>
 
@@ -1113,7 +1120,7 @@ export const FollowersFollowingView: React.FC<{
         </button>
         {targetUser && (
           <span className="text-xs font-medium text-slate-500 truncate">
-            {targetUser.displayName} (@{targetUser.username})
+            {targetUser.displayName} (@<span dir="ltr">{String(targetUser.username || '').replace(/^@+/, '')}</span>)
           </span>
         )}
       </div>
@@ -1199,7 +1206,7 @@ export const FollowersFollowingView: React.FC<{
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 truncate">@{u.username}</p>
+                    <p className="text-xs text-slate-500 truncate">@<span dir="ltr">{String(u.username || '').replace(/^@+/, '')}</span></p>
                   </div>
                 </button>
                 {u.uid !== profile?.uid && (

@@ -79,6 +79,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 function formatUsername(raw: string, uid: string): string {
   const clean = raw
     .toLowerCase()
+    .replace(/^@+/, '')
     .replace(/[^a-z0-9_.]/g, '')
     .slice(0, 22);
   if (clean.length >= 3) return clean;
@@ -511,7 +512,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       username: params.username.trim(),
       country: params.country.trim(),
     };
-    const requestedHandle = signupExtra.username.toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 30);
+    const requestedHandle = signupExtra.username.toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_.]/g, '').slice(0, 30);
     try {
       if (requestedHandle.length < 3) throw new Error('Username must be at least 3 characters.');
       const handleReservation = await getDoc(doc(db, 'usernames', requestedHandle));

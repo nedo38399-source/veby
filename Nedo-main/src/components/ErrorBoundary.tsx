@@ -15,8 +15,8 @@ export class ErrorBoundary extends React.Component<
     this.state = { hasError: false, message: '' };
   }
 
-  static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, message: error?.message || 'Unexpected error' };
+  static getDerivedStateFromError(_error: Error): State {
+    return { hasError: true, message: 'حصلت مشكلة غير متوقعة في VYBE. حاول تاني.' };
   }
 
   componentDidCatch(error: Error) {
@@ -25,13 +25,7 @@ export class ErrorBoundary extends React.Component<
 
   render() {
     if (this.state.hasError) {
-      let readable = this.state.message;
-      try {
-        const parsed = JSON.parse(this.state.message);
-        if (parsed?.error) readable = `${parsed.error} (${parsed.operationType} ${parsed.path || ''})`;
-      } catch {
-        // plain string message
-      }
+      const readable = (() => { try { return localStorage.getItem('vybe_lang') === 'ar' ? 'حصلت مشكلة غير متوقعة في VYBE. حاول تاني.' : 'Something went wrong in VYBE. Please try again.'; } catch { return 'حصلت مشكلة غير متوقعة في VYBE. حاول تاني.'; } })();
       return (
         <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#070B19] p-6">
           <div className="max-w-md w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0F172A] p-6 text-center">
