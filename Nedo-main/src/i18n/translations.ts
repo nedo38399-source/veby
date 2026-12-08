@@ -583,7 +583,7 @@ export const translations = {
     privateAccountTitle: 'هذا الحساب خاص',
     privateAccountDesc: 'تابع هذا الحساب لمشاهدة منشوراته وصوره وقائمة المتابعة.',
     removePhoto: 'إزالة الصورة',
-    usernameTooShort: 'يجب أن يكون اسم المستخدم 3 أحرف على الأقل (أحرف أو أرقام أو _ أو .).', usernameTaken:'اسم المستخدم محجوز',
+    usernameTooShort: 'يجب أن يكون اسم المستخدم 3 أحرف على الأقل (أحرف أو أرقام أو _ أو .).', usernameTaken:'الاسم ده محجوز، اختار غيره',
     postNotFound: 'تعذر العثور على المنشور أو لم يعد متاحاً.',
     openingChat: 'جاري فتح المحادثة...',
     messageStartError: 'تعذر فتح هذه المحادثة. يرجى المحاولة مرة أخرى.',
