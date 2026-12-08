@@ -131,7 +131,7 @@ const VybeShell: React.FC = () => {
   );
   const [authMode, setAuthMode] = useState<AuthScreenMode>('login');
   const [route, setRoute] = useState<ScreenRoute>(() => routeFromPath(window.location.pathname));
-  useEffect(() => { if (isAuthReady && (!firebaseUser || !profile) && route !== 'terms' && route !== 'privacy' && window.location.pathname !== '/') window.history.replaceState({}, '', '/'); }, [isAuthReady, firebaseUser, profile, route]);
+  useEffect(() => { if (isAuthReady && !firebaseUser && route !== 'terms' && route !== 'privacy' && window.location.pathname !== '/') window.history.replaceState({}, '', '/'); }, [isAuthReady, firebaseUser, profile, route]);
 
   // Shared live datasets
   const [posts, setPosts] = useState<Post[]>([]);
