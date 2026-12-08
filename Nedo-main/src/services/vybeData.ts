@@ -1408,7 +1408,7 @@ export async function fetchCommunityMembers(communityId: string): Promise<Commun
     return snap.docs.map((d) => d.data() as CommunityMember);
   } catch (err) {
     console.warn('Community members could not be loaded:', err);
-    return [];
+    throw new Error('communityLoadFailed');
   }
 }
 
