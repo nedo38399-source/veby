@@ -97,6 +97,13 @@ export async function getUserPublic(uid: string): Promise<UserPublic | null> {
   }
 }
 
+export async function isUsernameAvailable(username: string, currentUid?: string): Promise<boolean> {
+  const clean = username.trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_.]/g, '').slice(0, 30);
+  if (clean.length < 3) return false;
+  const reservation = await getDoc(doc(db, 'usernames', clean));
+  return !reservation.exists() || reservation.data().uid === currentUid;
+}
+
 export async function getUserByUsername(username: string): Promise<UserPublic | null> {
   const clean = username
     .trim()
@@ -247,6 +254,7 @@ export async function updateUserPublicProfile(
     const cleanUser = updates.username
       .trim()
       .toLowerCase()
+      .replace(/^@+/, '')
       .replace(/[^a-z0-9_.]/g, '')
       .slice(0, 30);
     if (cleanUser.length < 3) {
