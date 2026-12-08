@@ -6,6 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 import { VybeLogo } from './VybeLogo';
 import { MediaImage } from './MediaImage';
 import { PWAInstallButton } from './PWAInstallButton';
+import { isUsernameAvailable } from '../services/vybeData';
 import heroCommunityImg from '../assets/images/vybe_hero_community_1795801852626.jpg';
 
 export type AuthScreenMode = 'login' | 'signup' | 'forgot_password';
@@ -30,6 +31,7 @@ export const AuthScreens: React.FC<{
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
+  const [usernameTaken, setUsernameTaken] = useState(false);
   const [country, setCountry] = useState('Global');
   const [busy, setBusy] = useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
@@ -42,6 +44,7 @@ export const AuthScreens: React.FC<{
     setBusy(true);
     setResetSuccess(false);
     try {
+      if (mode === 'signup' && !(await isUsernameAvailable(username))) { setUsernameTaken(true); throw new Error('usernameTaken'); }
       if (mode === 'login') {
         await loginWithEmail(email, password);
       } else if (mode === 'signup') {
@@ -214,10 +217,12 @@ export const AuthScreens: React.FC<{
                       required
                       pattern="[a-zA-Z0-9_.]{3,30}"
                       value={username}
-                      onChange={(e) => setUsername(e.target.value)}
+                      onChange={(e) => { setUsername(e.target.value.replace(/^@+/, '')); setUsernameTaken(false); }}
+                      onBlur={async () => { try { setUsernameTaken(!(await isUsernameAvailable(username))); } catch { setUsernameTaken(false); } }}
                       placeholder="alex_vybe"
                       className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
                     />
+                    {usernameTaken && <p className="mt-1 text-xs text-rose-600">{t('usernameTaken')}</p>}
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
